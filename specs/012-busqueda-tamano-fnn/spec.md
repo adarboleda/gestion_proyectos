@@ -8,6 +8,15 @@
 
 **Input**: User description: "Búsqueda del tamaño de la red FNN-SELU con validación cruzada (responsable Abner Arboleda) en PWR 3L. La FNN-SELU estima en cada segundo el margen térmico (DNBR y PCT) a partir de las variables medibles de la planta. Probar anchos {32, 64, 128, 256} y profundidades {3, 5, 6} capas ocultas, con la red de 10 neuronas de Qi Lu et al. como referencia. Validación cruzada agrupada sin fuga sobre las corridas de entrenamiento y validación del reparto de 004; la prueba solo se usa una vez, con la configuración elegida. Elegir por el error en la región de plena potencia (donde el DNBR está cerca de su límite), no solo por el error global. Reportar por configuración y por partición, de forma reproducible y consultiva."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: ¿Cómo se define la región de plena potencia en la que se elige el tamaño? → A: Segundos con potencia (PWNT) ≥ 98 % de la inicial de la corrida (FR-006).
+- Q: ¿Qué forma tiene la red de referencia de 10 neuronas de Qi Lu et al.? → A: 6 capas ocultas de 10 neuronas, la profundidad de Qi Lu et al. (FR-005a).
+- Q: ¿Qué error en la región de plena potencia decide la elección? → A: El promedio del MAE de DNBR y del MAE de PCT, cada uno normalizado por la desviación de su objetivo en la región (FR-008).
+- Q: ¿Cómo se desempata cuando varias configuraciones tienen un error parecido? → A: Regla de un error estándar; entre las empatadas, menor error global y luego menos parámetros (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Comparar los tamaños de red con validación cruzada sin fuga (Priority: P1)

@@ -32,4 +32,4 @@
 ## Notes
 
 - Los términos SELU, MAE, RMSE y R² son del dominio de la tarea (los pide el enunciado o son las métricas estándar del error de estimación), no detalles de implementación.
-- Decisiones con valor por defecto razonable que conviene confirmar en `/speckit-clarify`: definición de la región de plena potencia (FR-006), profundidad de la referencia de 10 neuronas (FR-005a), combinación de DNBR y PCT en el criterio y regla de un error estándar (FR-008).
+- Decisiones con valor por defecto razonable que conviene confirmar en `/speckit-clarify`: definición de la región de plena potencia (FR-006), profundidad de la referencia de 10 neuronas (FR-005a), combinación de DNBR y PCT en el criterio y regla de un error estándar (FR-008). Confirmadas el 2026-12-05 (sección Clarifications de la especificación).
