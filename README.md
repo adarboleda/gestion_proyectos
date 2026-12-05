@@ -321,6 +321,25 @@ Detalle: [specs/011-evaluacion-diagnostico/quickstart.md](specs/011-evaluacion-d
 
 ---
 
+## Estimador Térmico FNN-SELU con Penalización Física (funcionalidad 012)
+
+Entrena un estimador consultivo **FNN-SELU** de 7 capas (inicialización LeCun normal) para predecir simultáneamente **DNBR(t)** y **PCT(t)** (`TPCT`) segundo a segundo sobre **PWR 3L** a partir de 130 características estrictamente causales (26 variables relativas a `t=0` y 4 estadísticos acumulados hasta `t`):
+- **Representación sin valores negativos (`--modo-dnbr`)**:
+  - `log` (por defecto): predice `log(DNBR)` normalizado e invierte mediante `exp()`, equilibrando el peso del error en la región de plena potencia (`DNBR ≈ 2.29`) frente a valores post-scram (`> 10000`) y garantizando `DNBR > 0`.
+  - `acotado`: acota `DNBR` al rango de interés `[1.0, 5.0]` con recorte físico positivo.
+- **Penalización física (PINN loss)**: penaliza predicciones desnormalizadas por debajo de los pisos físicos `DNBR < 1.0` y `PCT < 100.0 °C` durante el entrenamiento; selecciona el mejor checkpoint por `val_mse` puro.
+- **Tiempos y hardware**: registra `duracion_s` por época, resumen estadístico de tiempos y ficha completa de hardware en `modelo.json` y `reporte.json`.
+
+**Entrenar y evaluar**:
+
+```powershell
+.venv\Scripts\entrenar-estimador-termico.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L" --salida modelos\estimador_termico --modo-dnbr log
+```
+
+Detalle: [specs/012-fnn-selu-fisica/quickstart.md](specs/012-fnn-selu-fisica/quickstart.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.
