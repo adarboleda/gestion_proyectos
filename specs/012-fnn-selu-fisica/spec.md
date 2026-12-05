@@ -7,6 +7,21 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q1: ¿Sobre qué dominio de planta se entrena y evalúa este estimador térmico?  
+  → A1: Exclusivamente sobre **PWR 3L** (`preparacion_pwr3l`, 26 variables de entrada medibles y objetivos `DNBR` y `TPCT` a 1 s de paso), respetando el Principio IV de la Constitución que prohíbe mezclar datos de plantas distintas (NPPAD y PWR 3L).
+- Q2: ¿Qué modo de representación de DNBR se usa por defecto entre `log(DNBR)` y `DNBR` acotado?  
+  → A2: El modo por defecto es `log` (predice `log(DNBR)` normalizado e invierte mediante `exp`), preservando todo el rango físico y ponderando proporcionalmente el error a plena potencia (`DNBR ≈ 2.29`) sin jamás producir valores negativos. Además se soporta `--modo-dnbr acotado` (`[1.0, 5.0]`, alineado con `thermal_pwr3l.py`) para comparación experimental.
+- Q3: ¿Cómo se formula la penalización física (PINN loss) y qué pisos físicos aplica?  
+  → A3: `L_total = MSE(pred_norm, target_norm) + lambda_pinn * L_pinn`, con `lambda_pinn = 0.1` por defecto y `L_pinn = mean(relu(1.0 - dnbr_fisico)) + 0.01 * mean(relu(100.0 - pct_fisico))` en unidades físicas reales desnormalizadas (`DNBR_PISO_FISICO = 1.0`, `PCT_PISO_FISICO = 100.0 °C`).
+- Q4: ¿Qué criterio guía la parada anticipada (`early stopping`) y selección del mejor modelo?  
+  → A4: Se selecciona por el menor `val_mse` puro (sin sumar `val_pinn`), evitando que fluctuaciones puntuales del término PINN en validación desplacen el checkpoint con mejor ajuste regresivo real.
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Construcción causal de características y reparto sin fuga sobre PWR 3L (Priority: P1)
