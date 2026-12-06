@@ -41,12 +41,12 @@
 - [X] T008 [P] [US1] Crear `tests/busqueda/unit/test_busqueda_metricas.py`: (a) `metricas_region(y, pred, mascara)` calcula MAE, RMSE y R² por objetivo, y `None` si la máscara está vacía; (b) `error_combinado` = (MAE_dnbr/σ_dnbr + MAE_pct/σ_pct)/2 con σ dadas; (c) `escalas_region(corridas)` calcula σ de cada objetivo en plena potencia y en global con las corridas de entrenamiento; (d) `resumir(resultados)` da por configuración la media, la desviación y el error estándar entre particiones, sin promediar particiones fallidas ni regiones `None`
 - [X] T009 [P] [US1] Crear `tests/busqueda/unit/test_busqueda_validacion.py` (`importorskip("torch")`, corridas sintéticas, 1 época, dos configuraciones pequeñas): `validacion_cruzada(corridas_por_id, particiones, configuraciones, epocas, semilla)` da un `ResultadoParticion` por configuración y partición, con filas de plena y global iguales a las de la evaluación, y la misma salida en dos ejecuciones
 - [X] T010 [US1] Ejecutar las pruebas de T005–T009 y comprobar que **fallan**
-- [ ] T011 [P] [US1] Crear `src/busqueda_fnn/caracteristicas.py`: `entradas`, `objetivos`, `plena_potencia` y `apilar(corridas)` (research.md R1, data-model.md)
-- [ ] T012 [P] [US1] Crear `src/busqueda_fnn/particiones.py`: dataclass `Particion` (data-model.md), `formar_particiones(grupos, k, semilla)` estratificada por familia (research.md R4) y `verificar_particiones(particiones, reparto)` con `ErrorFuga` de `preparacion_pwr3l.verificacion`
-- [ ] T013 [P] [US1] Crear `src/busqueda_fnn/red.py`: `construir_red`, `contar_parametros`, `Escalador`, `entrenar(corridas, configuracion, epocas, semilla)` → `Estimador` y `predecir(estimador, corrida)` (research.md R2, R3, R7)
-- [ ] T014 [US1] Crear `src/busqueda_fnn/metricas.py`: `metricas_region`, `escalas_region`, `error_combinado`, `resumir` (research.md R5; data-model.md `ResultadoParticion`, `ResumenConfiguracion`)
-- [ ] T015 [US1] Crear `src/busqueda_fnn/busqueda.py`: `ResultadoParticion` y `validacion_cruzada(...)` con la semilla de cada entrenamiento de research.md R7 y el avance por configuración en la salida de error (depende de T011–T014)
-- [ ] T016 [US1] Ejecutar `python -m pytest tests/busqueda` y comprobar que pasan
+- [X] T011 [P] [US1] Crear `src/busqueda_fnn/caracteristicas.py`: `entradas`, `objetivos`, `plena_potencia` y `apilar(corridas)` (research.md R1, data-model.md)
+- [X] T012 [P] [US1] Crear `src/busqueda_fnn/particiones.py`: dataclass `Particion` (data-model.md), `formar_particiones(grupos, k, semilla)` estratificada por familia (research.md R4) y `verificar_particiones(particiones, reparto)` con `ErrorFuga` de `preparacion_pwr3l.verificacion`
+- [X] T013 [P] [US1] Crear `src/busqueda_fnn/red.py`: `construir_red`, `contar_parametros`, `Escalador`, `entrenar(corridas, configuracion, epocas, semilla)` → `Estimador` y `predecir(estimador, corrida)` (research.md R2, R3, R7)
+- [X] T014 [US1] Crear `src/busqueda_fnn/metricas.py`: `metricas_region`, `escalas_region`, `error_combinado`, `resumir` (research.md R5; data-model.md `ResultadoParticion`, `ResumenConfiguracion`)
+- [X] T015 [US1] Crear `src/busqueda_fnn/busqueda.py`: `ResultadoParticion` y `validacion_cruzada(...)` con la semilla de cada entrenamiento de research.md R7 y el avance por configuración en la salida de error (depende de T011–T014)
+- [X] T016 [US1] Ejecutar `python -m pytest tests/busqueda` y comprobar que pasan
 
 ---
 
