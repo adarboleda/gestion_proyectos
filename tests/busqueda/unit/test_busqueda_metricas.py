@@ -75,3 +75,74 @@ def test_resumir_ignora_fallidas():
     assert resumenes[0]["particiones_completadas"] == 1
     assert resumenes[0]["error_combinado"]["plena"]["media"] == pytest.approx(0.1)
     assert resumenes[0]["error_combinado"]["plena"]["desv"] == 0.0
+
+
+# --- US2: elección y referencia (FR-008, FR-009) --------------------------------------------------
+
+def _resumenes(valores, fallidas=()):
+    """valores: [(Configuracion, [plena por partición], [global por partición])]."""
+    from busqueda_fnn.metricas import resumir as _resumir
+
+    lista = []
+    for conf, plenas, globales in valores:
+        for i, (p, g) in enumerate(zip(plenas, globales)):
+            estado = "fallido" if (conf.nombre, i) in fallidas else "completado"
+            lista.append(resultado(conf, i, p, g, estado))
+    return _resumir(lista)
+
+
+A, B, C = Configuracion(128, 6), Configuracion(64, 3), Configuracion(32, 3)
+REF = Configuracion(10, 6, referencia=True)
+
+
+def test_elegir_la_mejor_si_nadie_cae_en_su_error_estandar():
+    from busqueda_fnn.metricas import elegir
+
+    eleccion = elegir(_resumenes([(A, [0.10, 0.11, 0.12], [3, 3, 3]), (B, [0.2, 0.2, 0.2], [1, 1, 1]),
+                                  (REF, [0.5, 0.5, 0.5], [2, 2, 2])]))
+    assert eleccion["elegida"] == "128x6" and eleccion["mejor_plena"] == "128x6"
+    assert eleccion["candidatas"] == ["128x6"]
+    assert eleccion["umbral"] == pytest.approx(0.11 + 0.01 / math.sqrt(3))
+    assert eleccion["por_error_global"] == "64x3" and not eleccion["coincide_con_global"]
+    assert not eleccion["referencia_igual_o_mejor"]
+
+
+def test_regla_de_un_error_estandar_desempata_por_global_y_parametros():
+    from busqueda_fnn.metricas import elegir
+
+    eleccion = elegir(_resumenes([(A, [0.10, 0.14, 0.12], [2, 2, 2]), (B, [0.13, 0.13, 0.13], [1, 1, 1]),
+                                  (C, [0.125, 0.125, 0.125], [1, 1, 1])]))
+    assert eleccion["mejor_plena"] == "128x6"
+    assert sorted(eleccion["candidatas"]) == ["128x6", "32x3", "64x3"]
+    assert eleccion["elegida"] == "32x3"  # mismo global que 64x3, con menos parámetros
+    assert eleccion["por_error_global"] == "32x3" and eleccion["coincide_con_global"]
+
+
+def test_la_referencia_y_las_fallidas_no_se_eligen():
+    from busqueda_fnn.metricas import elegir
+
+    eleccion = elegir(_resumenes([(A, [0.01, 0.01, 0.01], [1, 1, 1]), (B, [0.3, 0.3, 0.3], [1, 1, 1]),
+                                  (REF, [0.001, 0.001, 0.001], [1, 1, 1])], fallidas={("128x6", 1)}))
+    assert eleccion["elegida"] == "64x3"
+    assert eleccion["referencia_igual_o_mejor"]
+
+
+def test_sin_configuraciones_validas():
+    from busqueda_fnn.metricas import elegir
+
+    with pytest.raises(ValueError, match="ninguna configuración"):
+        elegir(_resumenes([(A, [0.1, 0.1], [1, 1]), (REF, [0.1, 0.1], [1, 1])], fallidas={("128x6", 0)}))
+
+
+def test_comparar_con_referencia_pareada():
+    from busqueda_fnn.metricas import comparar_con_referencia
+
+    comparacion = comparar_con_referencia(_resumenes([(A, [0.1, 0.1, 0.2], [1.1, 0.9, 1.0]),
+                                                      (REF, [0.3, 0.4, 0.5], [1.0, 1.0, 1.0])]))
+    assert set(comparacion) == {"128x6"}
+    plena = comparacion["128x6"]["plena"]
+    assert plena["diferencia_media"] == pytest.approx(0.8 / 3)
+    assert plena["error_estandar"] == pytest.approx(np.std([0.2, 0.3, 0.3], ddof=1) / math.sqrt(3))
+    assert plena["mejora_significativa"]
+    assert comparacion["128x6"]["global"]["diferencia_media"] == pytest.approx(0.0)
+    assert not comparacion["128x6"]["global"]["mejora_significativa"]
