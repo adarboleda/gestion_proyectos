@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from busqueda_fnn.caracteristicas import apilar
-from busqueda_fnn.config import REGIONES, Configuracion
+from busqueda_fnn.config import PARTICION_FINAL, REGIONES, Configuracion
 from busqueda_fnn.metricas import error_combinado, escalas_region, metricas_region
 
 
@@ -72,3 +72,12 @@ def validacion_cruzada(corridas_por_id: Dict, particiones: List, configuraciones
             print(f"[{i + 1}/{len(configuraciones)}] {configuracion.nombre}: {completadas}/{len(propios)} particiones "
                   f"en {sum(r.segundos for r in propios):.1f} s", file=registro)
     return resultados
+
+
+def evaluar_final(corridas_entrenamiento: List, corridas_prueba: List, configuraciones: List[Configuracion],
+                  epocas: int, semilla: int) -> List[ResultadoParticion]:
+    """Entrena cada configuración con entrenamiento + validación y la evalúa una sola vez en prueba (FR-010)."""
+    escala = escalas_region(corridas_entrenamiento)
+    return [entrenar_y_evaluar(corridas_entrenamiento, corridas_prueba, configuracion, PARTICION_FINAL, epocas,
+                               semilla_entrenamiento(semilla, PARTICION_FINAL, i), escala)
+            for i, configuracion in enumerate(configuraciones)]

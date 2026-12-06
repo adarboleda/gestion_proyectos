@@ -105,3 +105,73 @@ def resumir(resultados: List) -> List[Dict]:
             "segundos": float(sum(r.segundos for r in lista)),
         })
     return resumenes
+
+
+def _valida(resumen: Dict) -> bool:
+    combinado = resumen["error_combinado"]
+    return (not resumen["referencia"] and resumen["particiones_completadas"] == resumen["particiones_totales"]
+            and combinado["plena"]["media"] is not None and combinado["global"]["media"] is not None)
+
+
+def elegir(resumenes: List[Dict]) -> Dict:
+    """Regla de un error estándar en plena potencia (FR-008, research.md R6).
+
+    Entre las configuraciones de la cuadrícula que completaron todas las particiones: la mejor es la de
+    menor error combinado medio en plena potencia; son candidatas las que no superan esa media más su
+    error estándar; se elige la candidata de menor error combinado global y, ante empate, la de menos
+    parámetros. La referencia no se elige.
+    """
+    validas = [r for r in resumenes if _valida(r)]
+    if not validas:
+        raise ValueError("ninguna configuración de la cuadrícula completó todas las particiones; no se puede elegir")
+
+    def plena(r):
+        return r["error_combinado"]["plena"]["media"]
+
+    def global_(r):
+        return r["error_combinado"]["global"]["media"]
+
+    mejor = min(validas, key=lambda r: (plena(r), r["parametros"]))
+    umbral = plena(mejor) + mejor["error_combinado"]["plena"]["error_estandar"]
+    candidatas = [r for r in validas if plena(r) <= umbral + 1e-12]
+    elegida = min(candidatas, key=lambda r: (global_(r), r["parametros"], r["configuracion"]))
+    por_global = min(validas, key=lambda r: (global_(r), r["parametros"], r["configuracion"]))
+    referencia = next((r for r in resumenes if r["referencia"]), None)
+    ref_plena = referencia["error_combinado"]["plena"]["media"] if referencia else None
+    return {
+        "regla": "un error estándar en plena potencia; desempate por error combinado global y luego menos parámetros",
+        "elegida": elegida["configuracion"],
+        "mejor_plena": mejor["configuracion"],
+        "umbral": umbral,
+        "candidatas": [r["configuracion"] for r in candidatas],
+        "por_error_global": por_global["configuracion"],
+        "coincide_con_global": elegida["configuracion"] == por_global["configuracion"],
+        "referencia": referencia["configuracion"] if referencia else None,
+        "referencia_igual_o_mejor": ref_plena is not None and ref_plena <= plena(elegida),
+    }
+
+
+def comparar_con_referencia(resumenes: List[Dict]) -> Dict[str, Dict]:
+    """Diferencia pareada por partición (referencia − configuración) de cada configuración frente a la
+    referencia, en plena potencia y en global; la mejora es significativa si su media supera su error
+    estándar (FR-009)."""
+    referencia = next((r for r in resumenes if r["referencia"]), None)
+    if referencia is None:
+        return {}
+    comparacion = {}
+    for r in resumenes:
+        if r["referencia"]:
+            continue
+        comparacion[r["configuracion"]] = {}
+        for region in REGIONES:
+            propias, de_ref = r["por_particion"][region], referencia["por_particion"][region]
+            comunes = sorted(set(propias) & set(de_ref))
+            estadistica = _estadistica([de_ref[p] - propias[p] for p in comunes])
+            media, ee = estadistica["media"], estadistica["error_estandar"]
+            comparacion[r["configuracion"]][region] = {
+                "diferencia_media": media,
+                "error_estandar": ee,
+                "mejora_significativa": media is not None and media > 0 and media > ee,
+                "n": estadistica["n"],
+            }
+    return comparacion
