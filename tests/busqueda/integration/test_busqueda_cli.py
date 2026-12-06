@@ -132,3 +132,70 @@ def test_sin_pytorch(tmp_path, monkeypatch):
     salida = tmp_path / "resultados"
     assert ejecutar(salida) == 3
     assert not salida.exists()
+
+
+# --- US3: tablas CSV, reproducibilidad y publicación atómica (FR-011, FR-012) ----------------------
+
+ARCHIVOS = {"busqueda.json", "particiones.csv", "resumen.csv", "prueba.csv", "reporte.txt"}
+
+
+def _filas(ruta, sin=()):
+    import csv
+    import io
+
+    lineas = ruta.read_text(encoding="utf-8").splitlines(keepends=True)
+    assert lineas[0].startswith("# aviso: ")
+    return [{k: v for k, v in fila.items() if k not in sin} for fila in csv.DictReader(io.StringIO("".join(lineas[1:])))]
+
+
+def test_publica_los_cinco_archivos(ejecucion):
+    assert {p.name for p in ejecucion["salida"].iterdir()} == ARCHIVOS
+    assert len(_filas(ejecucion["salida"] / "particiones.csv")) == 13 * 3
+    assert len(_filas(ejecucion["salida"] / "resumen.csv")) == 13
+    assert len(_filas(ejecucion["salida"] / "prueba.csv")) == 2
+
+
+def test_dos_ejecuciones_identicas(ejecucion, con_sinteticas, tmp_path):
+    salida = tmp_path / "otra"
+    assert ejecutar(salida) == 0
+    primera, segunda = ejecucion["salida"], salida
+    assert _filas(primera / "particiones.csv", sin={"segundos"}) == _filas(segunda / "particiones.csv", sin={"segundos"})
+    for nombre in ("resumen.csv", "prueba.csv"):
+        assert (primera / nombre).read_text(encoding="utf-8") == (segunda / nombre).read_text(encoding="utf-8")
+
+
+def _archivos_de(ejecucion):
+    return {p.name: p.read_text(encoding="utf-8") for p in ejecucion["salida"].iterdir()}
+
+
+def test_fallo_al_escribir_no_deja_salida_a_medias(ejecucion, tmp_path, monkeypatch):
+    import pathlib
+
+    salida = tmp_path / "resultados"
+    salida.mkdir()
+    (salida / "resumen.csv").write_text("anterior\n", encoding="utf-8")
+    archivos = _archivos_de(ejecucion)
+    monkeypatch.setattr(cli, "buscar", lambda *a, **k: (archivos, None, archivos["reporte.txt"]))
+    original = pathlib.Path.write_text
+
+    def falla_en_prueba(self, *args, **kwargs):
+        if self.name == "prueba.csv":
+            raise OSError("disco lleno")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib.Path, "write_text", falla_en_prueba)
+    assert ejecutar(salida) == 1
+    monkeypatch.setattr(pathlib.Path, "write_text", original)
+    assert {p.name for p in salida.iterdir()} == {"resumen.csv"}
+    assert (salida / "resumen.csv").read_text(encoding="utf-8") == "anterior\n"
+
+
+def test_reemplazo_sin_tocar_otros_archivos(ejecucion, tmp_path, monkeypatch):
+    salida = tmp_path / "resultados"
+    salida.mkdir()
+    (salida / "notas.txt").write_text("mías\n", encoding="utf-8")
+    archivos = _archivos_de(ejecucion)
+    monkeypatch.setattr(cli, "buscar", lambda *a, **k: (archivos, None, archivos["reporte.txt"]))
+    assert ejecutar(salida) == 0
+    assert {p.name for p in salida.iterdir()} == ARCHIVOS | {"notas.txt"}
+    assert (salida / "notas.txt").read_text(encoding="utf-8") == "mías\n"
