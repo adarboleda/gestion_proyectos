@@ -1,0 +1,13 @@
+Latencia extremo a extremo (KAN-31)
+Instantes medidos: 1776
+Hardware: cpu · AMD64 Family 25 Model 120 Stepping 0, AuthenticAMD · 12 núcleos lógicos
+
+Etapa                             p50 ms    p95 ms    p99 ms    máx ms
+diagnostico_etapa1                 0.563     0.632     0.846     1.319
+diagnostico_etapa2                 0.003     0.004     0.005     0.055
+estadisticos_causales              0.166     0.259     0.282     0.345
+normalizacion_y_estimacion         1.458     2.114     2.249     2.541
+diagnostico_etapa2_peor_caso       0.952     1.063     1.255     1.660
+total                              2.176     2.950     3.121     3.605
+
+Recomendación consultiva: el operador valida y decide; el sistema no actúa sobre la planta.

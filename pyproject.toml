@@ -27,6 +27,7 @@ medir-tiempo-deteccion = "tiempo_deteccion.cli:main"
 entrenar-etapa2 = "clasificador_etapa2.cli:main"
 evaluar-diagnostico = "evaluacion_diagnostico.cli:main"
 entrenar-estimador-termico = "estimador_termico.cli:main"
+medir-latencia = "latencia_extremo.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

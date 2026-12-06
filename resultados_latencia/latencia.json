@@ -1,0 +1,68 @@
+{
+  "instantes": 1776,
+  "etapas": {
+    "diagnostico_etapa1": {
+      "n": 1776,
+      "media_ms": 0.5550085585560033,
+      "p50_ms": 0.5631500007439172,
+      "p95_ms": 0.632399999176414,
+      "p99_ms": 0.8456999998998072,
+      "max_ms": 1.319099999818718
+    },
+    "diagnostico_etapa2": {
+      "n": 1776,
+      "media_ms": 0.0033225788378708253,
+      "p50_ms": 0.0032999996619764715,
+      "p95_ms": 0.003899998773704283,
+      "p99_ms": 0.004999999873689376,
+      "max_ms": 0.054600001021754
+    },
+    "estadisticos_causales": {
+      "n": 1776,
+      "media_ms": 0.16627888515989703,
+      "p50_ms": 0.16554999911022605,
+      "p95_ms": 0.25902500055963174,
+      "p99_ms": 0.28167500022391323,
+      "max_ms": 0.3452000000834232
+    },
+    "normalizacion_y_estimacion": {
+      "n": 1776,
+      "media_ms": 1.3995600788475384,
+      "p50_ms": 1.4578999998775544,
+      "p95_ms": 2.1143500002835935,
+      "p99_ms": 2.249249999294989,
+      "max_ms": 2.5407000011909986
+    },
+    "diagnostico_etapa2_peor_caso": {
+      "n": 1776,
+      "media_ms": 0.9342132882578765,
+      "p50_ms": 0.9516000000076019,
+      "p95_ms": 1.0629749999679916,
+      "p99_ms": 1.2553000001389591,
+      "max_ms": 1.6598000001977198
+    }
+  },
+  "total": {
+    "n": 1776,
+    "media_ms": 2.1241701014013095,
+    "p50_ms": 2.175849999730417,
+    "p95_ms": 2.949899997020111,
+    "p99_ms": 3.1212000003506546,
+    "max_ms": 3.60509999882197
+  },
+  "aviso": "Recomendación consultiva: el operador valida y decide; el sistema no actúa sobre la planta.",
+  "hardware": {
+    "dispositivo": "cpu",
+    "cpu_nombre": "AMD64 Family 25 Model 120 Stepping 0, AuthenticAMD",
+    "nucleos_logicos": 12,
+    "hilos_torch": 6,
+    "so": "Windows 11",
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "gpu": null
+  },
+  "datos": {
+    "corridas_prueba": 6,
+    "series": "data_processed_pwr3l\\X_test.npy"
+  }
+}
