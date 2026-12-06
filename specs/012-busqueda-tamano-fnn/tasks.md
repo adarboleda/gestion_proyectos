@@ -17,15 +17,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Añadir a `pyproject.toml` el guion `buscar-tamano-fnn = "busqueda_fnn.cli:main"` (y 012 en la descripción) y `resultados_busqueda_fnn/` al `.gitignore`; reinstalar en modo editable
-- [ ] T002 [P] Crear `src/busqueda_fnn/__init__.py`, `src/busqueda_fnn/__main__.py` y las carpetas `tests/busqueda/unit/` y `tests/busqueda/integration/`
+- [X] T001 Añadir a `pyproject.toml` el guion `buscar-tamano-fnn = "busqueda_fnn.cli:main"` (y 012 en la descripción) y `resultados_busqueda_fnn/` al `.gitignore`; reinstalar en modo editable
+- [X] T002 [P] Crear `src/busqueda_fnn/__init__.py`, `src/busqueda_fnn/__main__.py` y las carpetas `tests/busqueda/unit/` y `tests/busqueda/integration/`
 
 ---
 
 ## Phase 2: Foundational
 
-- [ ] T003 Crear `src/busqueda_fnn/config.py`: `ANCHOS = (32, 64, 128, 256)`, `PROFUNDIDADES = (3, 5, 6)`, `REFERENCIA = (10, 6)`, `PARTICIONES = 5`, `UMBRAL_PLENA = 0.98`, `LIMITES_DNBR = (1.0, 5.0)`, `EPOCAS = 20`, `TASA_APRENDIZAJE = 3e-4`, `LOTE = 256`, `DESV_MIN_X = 1e-2`, `RECORTE_X = 10.0`, `SALIDA_POR_DEFECTO = "resultados_busqueda_fnn"`, nombres de archivos, aviso consultivo (contracts/salidas.md) y la dataclass `Configuracion` (`nombre "<ancho>x<profundidad>"`, `ancho`, `profundidad`, `referencia`, `parametros`) con `configuraciones()` → 12 de la cuadrícula por ancho y profundidad crecientes + referencia al final
-- [ ] T004 Crear `tests/busqueda/ayudas_busqueda.py` y `tests/busqueda/conftest.py`: corridas sintéticas a partir de `construir_sinteticas()` de `tests/etapa1/conftest.py` (cargado por ruta con `importlib`), con PWNT = 100 hasta el inicio del evento y caída posterior en las de evento, DNBR ≈ 2,3 a plena potencia que sube tras la caída (con valores > 5 para probar el acotado) y TPCT ≈ 549 función de TAVG; fixture `sinteticas_fnn` que devuelve corridas nuevas en cada prueba
+- [X] T003 Crear `src/busqueda_fnn/config.py`: `ANCHOS = (32, 64, 128, 256)`, `PROFUNDIDADES = (3, 5, 6)`, `REFERENCIA = (10, 6)`, `PARTICIONES = 5`, `UMBRAL_PLENA = 0.98`, `LIMITES_DNBR = (1.0, 5.0)`, `EPOCAS = 20`, `TASA_APRENDIZAJE = 3e-4`, `LOTE = 256`, `DESV_MIN_X = 1e-2`, `RECORTE_X = 10.0`, `SALIDA_POR_DEFECTO = "resultados_busqueda_fnn"`, nombres de archivos, aviso consultivo (contracts/salidas.md) y la dataclass `Configuracion` (`nombre "<ancho>x<profundidad>"`, `ancho`, `profundidad`, `referencia`, `parametros`) con `configuraciones()` → 12 de la cuadrícula por ancho y profundidad crecientes + referencia al final
+- [X] T004 Crear `tests/busqueda/ayudas_busqueda.py` y `tests/busqueda/conftest.py`: corridas sintéticas a partir de `construir_sinteticas()` de `tests/etapa1/conftest.py` (cargado por ruta con `importlib`), con PWNT = 100 hasta el inicio del evento y caída posterior en las de evento, DNBR ≈ 2,3 a plena potencia que sube tras la caída (con valores > 5 para probar el acotado) y TPCT ≈ 549 función de TAVG; fixture `sinteticas_fnn` que devuelve corridas nuevas en cada prueba
 
 ---
 
