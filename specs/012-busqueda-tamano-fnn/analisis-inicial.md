@@ -44,3 +44,7 @@
 ## Próximas acciones
 
 Sin problemas críticos: se puede pasar a `/speckit-implement`. Se recomienda aplicar antes C1, A1, P1 y L1, que son cambios pequeños en spec.md y tasks.md.
+
+## Correcciones aplicadas (2026-12-06)
+
+El responsable aprobó las cuatro: C1 (T018 amplía los casos con código 1), A1 (FR-008 define la σ del error global), P1 (T026 exige `Causa: requisito`) y L1 (T024 prueba la sección de fallidas).
