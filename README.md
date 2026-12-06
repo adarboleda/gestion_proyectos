@@ -321,6 +321,58 @@ Detalle: [specs/011-evaluacion-diagnostico/quickstart.md](specs/011-evaluacion-d
 
 ---
 
+## Búsqueda del tamaño de la red FNN-SELU (funcionalidad 012)
+
+Elige el tamaño de la red FNN-SELU que estima en cada segundo el margen térmico (**DNBR** y **PCT**) de **PWR 3L** a partir de las 26 variables medibles. Compara 12 tamaños (anchos 32, 64, 128 y 256 × 3, 5 y 6 capas ocultas) con la red de 10 neuronas de Qi Lu et al. (10 × 6) como referencia.
+
+- **Entradas causales.** En cada segundo t se usa x(t) − x(0) y la media, el máximo, el mínimo y la desviación acumulados en [0, t]: 130 entradas. Las variables de margen nunca son entradas. El DNBR se acota a [1, 5].
+- **Validación cruzada sin fuga.** Usa 5 particiones de las 78 corridas de entrenamiento y validación de 004. Cada grupo de 004 queda entero en una partición, y cada familia se reparte entre todas. El escalado se ajusta solo con el entrenamiento de cada partición. Todas las configuraciones usan las mismas particiones y el mismo entrenamiento: 20 épocas, Adam con tasa 3·10⁻⁴ y lotes de 256.
+- **Región de plena potencia.** Son los segundos con PWNT ≥ 98 % del valor inicial de la corrida, donde el DNBR está cerca de su límite.
+- **Elección.** El criterio es el error combinado en plena potencia: (MAE_DNBR/σ + MAE_PCT/σ)/2, con σ la dispersión de cada objetivo en esa región. Se aplica la regla de un error estándar: entre las configuraciones que no superan al mejor más su error estándar, gana la de menor error global y, si empatan, la de menos parámetros. El reporte informa también qué configuración se elegiría por el error global y compara cada una con la referencia mediante diferencias pareadas por partición.
+- **Prueba.** La elegida y la referencia se reentrenan con las 78 corridas y se evalúan **una sola vez** en las 13 de prueba.
+
+```powershell
+.venv\Scripts\buscar-tamano-fnn.exe --origen "D:\Personal\IANuclear\PWR 3L"   # o: python -m busqueda_fnn
+```
+
+Opciones:
+
+| Opción | Valor por defecto |
+|---|---|
+| `--origen` | Carpeta PWR 3L |
+| `--salida` | `resultados_busqueda_fnn` |
+| `--semilla` | 42 |
+| `--epocas` | 20 |
+| `--particiones` | 5 |
+
+Publica juntos estos archivos, todos con el aviso consultivo:
+
+| Archivo | Contenido |
+|---|---|
+| `busqueda.json` | Todo, con la definición de cada métrica |
+| `particiones.csv` | Una fila por configuración y partición |
+| `resumen.csv` | Una fila por configuración |
+| `prueba.csv` | La elegida y la referencia |
+| `reporte.txt` | El reporte en texto |
+
+**Resultado con la carpeta real** (12 min en CPU; tablas idénticas en dos ejecuciones):
+
+- **Elegida: 256 × 5** (297 218 parámetros). Tiene un error combinado en plena potencia de 0,67 ± 0,20 (EE); ninguna otra queda dentro de su error estándar.
+- Por error global se elegiría 128 × 5. Las dos no coinciden.
+- Frente a la referencia 10 × 6 (1,39 ± 0,83), la elegida mejora el error en plena potencia en 0,72 (EE 0,64), apenas más de un error estándar. Ninguna otra configuración supera a la referencia por más de un error estándar en esa región.
+- En plena potencia, la PCT apenas varía (σ ≈ 2 °C), así que su error domina el criterio. La partición 1 (σ_PCT = 0,9 °C) infla los errores de todas.
+- El tamaño no ordena el error de forma monótona: las diferencias entre configuraciones son del orden de su dispersión entre particiones.
+- **Prueba (13 corridas):**
+
+| Configuración | MAE DNBR (plena) | MAE PCT (plena) | R² global (DNBR / PCT) |
+|---|---|---|---|
+| 256 × 5 | 0,048 | 1,3 °C | 0,987 / 0,997 |
+| 10 × 6 | 0,032 | 2,9 °C | 0,961 / 0,992 |
+
+Detalle: [specs/012-busqueda-tamano-fnn/quickstart.md](specs/012-busqueda-tamano-fnn/quickstart.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.
