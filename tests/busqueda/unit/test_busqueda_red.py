@@ -60,7 +60,7 @@ def test_escalador_solo_con_entrenamiento(sinteticas_fnn):
 def test_misma_semilla_mismas_predicciones(sinteticas_fnn):
     a = entrenar(sinteticas_fnn[:20], Configuracion(16, 3), epocas=1, semilla=5)
     b = entrenar(sinteticas_fnn[:20], Configuracion(16, 3), epocas=1, semilla=5)
-    np.testing.assert_array_equal(predecir(a, sinteticas_fnn[45]), predecir(b, sinteticas_fnn[45]))
+    np.testing.assert_array_equal(predecir(a, sinteticas_fnn[41]), predecir(b, sinteticas_fnn[41]))
 
 
 def test_perdida_no_finita_es_fallido(sinteticas_fnn):
