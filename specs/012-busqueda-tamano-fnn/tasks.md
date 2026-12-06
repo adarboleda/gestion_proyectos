@@ -74,8 +74,8 @@
 
 - [X] T024 [P] [US3] Crear `tests/busqueda/unit/test_busqueda_reporte.py` y ampliar `tests/busqueda/integration/test_busqueda_cli.py`: (a) `particiones.csv` empieza con `# aviso:` y tiene las columnas de contracts/salidas.md en ese orden y 13 × K filas; (b) `resumen.csv` tiene 13 filas ordenadas por `error_combinado_plena_media`, con `candidata` y una sola `elegida`; (c) `prueba.csv` tiene 2 filas (elegida y referencia); (d) dos ejecuciones con la misma semilla dan `particiones.csv` idéntico salvo la columna `segundos`, y `resumen.csv` y `prueba.csv` idénticos; (e) si falla la escritura de un archivo, la carpeta de salida queda como estaba; (f) otros archivos de la carpeta de salida no se tocan; (g) una configuración fallida en una partición aparece con estado «fallido» en `particiones.csv` y en la sección de fallidas de `reporte.txt`
 - [X] T025 [US3] Ejecutar las pruebas de T024 y comprobar que **fallan**
-- [ ] T026 [US3] Añadir a `src/busqueda_fnn/reporte.py` `serializar_particiones_csv`, `serializar_resumen_csv` y `serializar_prueba_csv`, y publicar los cinco archivos desde `src/busqueda_fnn/cli.py`; como cambia líneas creadas en T022, su commit lleva el trailer `Causa: requisito` (US3 amplía las salidas)
-- [ ] T027 [US3] Ejecutar `python -m pytest tests/busqueda` y comprobar que pasan
+- [X] T026 [US3] Añadir a `src/busqueda_fnn/reporte.py` `serializar_particiones_csv`, `serializar_resumen_csv` y `serializar_prueba_csv`, y publicar los cinco archivos desde `src/busqueda_fnn/cli.py`; como cambia líneas creadas en T022, su commit lleva el trailer `Causa: requisito` (US3 amplía las salidas)
+- [X] T027 [US3] Ejecutar `python -m pytest tests/busqueda` y comprobar que pasan
 
 ---
 

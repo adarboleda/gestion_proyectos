@@ -15,7 +15,10 @@ from busqueda_fnn.caracteristicas import plena_potencia
 from busqueda_fnn.config import (
     ANCHOS,
     ARCHIVO_JSON,
+    ARCHIVO_PARTICIONES,
+    ARCHIVO_PRUEBA,
     ARCHIVO_REPORTE,
+    ARCHIVO_RESUMEN,
     EPOCAS,
     LIMITES_DNBR,
     LOTE,
@@ -107,7 +110,13 @@ def buscar(origen, semilla: int, epocas: int, k: int, registro=sys.stderr):
     datos = reporte.construir_datos(configuracion, conteos, datos_particiones, resultados, resumenes, eleccion,
                                     comparacion, [c.id for c in prueba], finales)
     texto = reporte.formatear_reporte(datos)
-    archivos = {ARCHIVO_JSON: reporte.serializar_json(datos), ARCHIVO_REPORTE: texto}
+    archivos = {
+        ARCHIVO_JSON: reporte.serializar_json(datos),
+        ARCHIVO_PARTICIONES: reporte.serializar_particiones_csv(datos),
+        ARCHIVO_RESUMEN: reporte.serializar_resumen_csv(datos),
+        ARCHIVO_PRUEBA: reporte.serializar_prueba_csv(datos),
+        ARCHIVO_REPORTE: texto,
+    }
     return archivos, datos, texto
 
 

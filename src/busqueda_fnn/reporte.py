@@ -1,4 +1,6 @@
 """Datos de la búsqueda, JSON y reporte de texto (contracts/salidas.md; FR-009, FR-011)."""
+import csv
+import io
 import json
 import math
 from typing import Dict, List, Optional
@@ -159,3 +161,88 @@ def formatear_reporte(datos: Dict) -> str:
     lineas += ["", "CONFIGURACIONES O PARTICIONES FALLIDAS", ", ".join(fallidas) + "." if fallidas else "Ninguna."]
     return "\n".join(lineas) + "\n"
 
+
+
+# --- Tablas CSV (US3) ------------------------------------------------------------------------------
+
+COLUMNAS_METRICAS = [f"{m}_{o}_{r}" for r in REGIONES for o in ("dnbr", "pct") for m in ("mae", "rmse", "r2")]
+COLUMNAS_PARTICIONES = (["configuracion", "ancho", "profundidad", "referencia", "parametros", "particion", "estado",
+                         "filas_plena", "filas_global"] + COLUMNAS_METRICAS
+                        + ["error_combinado_plena", "error_combinado_global", "segundos"])
+COLUMNAS_RESUMEN = [
+    "configuracion", "ancho", "profundidad", "referencia", "parametros", "particiones_completadas",
+    "error_combinado_plena_media", "error_combinado_plena_desv", "error_combinado_plena_ee",
+    "error_combinado_global_media", "error_combinado_global_desv", "error_combinado_global_ee",
+    "mae_dnbr_plena_media", "mae_pct_plena_media", "mae_dnbr_global_media", "mae_pct_global_media",
+    "r2_dnbr_global_media", "r2_pct_global_media", "dif_ref_plena", "ee_dif_ref_plena", "mejora_ref_plena",
+    "dif_ref_global", "ee_dif_ref_global", "mejora_ref_global", "candidata", "elegida",
+]
+COLUMNAS_PRUEBA = (["configuracion", "parametros", "filas_plena", "filas_global"] + COLUMNAS_METRICAS
+                   + ["error_combinado_plena", "error_combinado_global"])
+
+
+def _celda(valor) -> str:
+    if valor is None:
+        return ""
+    if isinstance(valor, bool):
+        return "si" if valor else "no"
+    return str(valor)
+
+
+def _csv(columnas: List[str], filas: List[Dict]) -> str:
+    salida = io.StringIO()
+    salida.write(f"# aviso: {AVISO}\n")
+    escritor = csv.writer(salida, lineterminator="\n")
+    escritor.writerow(columnas)
+    for fila in filas:
+        escritor.writerow([_celda(fila.get(c)) for c in columnas])
+    return salida.getvalue()
+
+
+def _aplanar_metricas(metricas: Optional[Dict]) -> Dict:
+    plano = {}
+    for region in REGIONES:
+        for objetivo in ("dnbr", "pct"):
+            for metrica in ("mae", "rmse", "r2"):
+                valores = (metricas or {}).get(region) or {}
+                plano[f"{metrica}_{objetivo}_{region}"] = (valores.get(objetivo) or {}).get(metrica)
+    return plano
+
+
+def _fila_modelo(r: Dict) -> Dict:
+    fila = {k: r.get(k) for k in ("configuracion", "ancho", "profundidad", "referencia", "parametros", "particion",
+                                  "estado", "segundos")}
+    fila["filas_plena"], fila["filas_global"] = r["filas"]["plena"], r["filas"]["global"]
+    fila.update(_aplanar_metricas(r["metricas"]))
+    fila["error_combinado_plena"] = r["error_combinado"]["plena"]
+    fila["error_combinado_global"] = r["error_combinado"]["global"]
+    return fila
+
+
+def serializar_particiones_csv(datos: Dict) -> str:
+    return _csv(COLUMNAS_PARTICIONES, [_fila_modelo(r) for r in datos["resultados"]])
+
+
+def serializar_resumen_csv(datos: Dict) -> str:
+    filas = []
+    for r in sorted(datos["resumen"], key=_orden_plena):
+        fila = {k: r[k] for k in ("configuracion", "ancho", "profundidad", "referencia", "parametros",
+                                  "particiones_completadas", "candidata", "elegida")}
+        for region in REGIONES:
+            ec = r["error_combinado"][region]
+            fila[f"error_combinado_{region}_media"] = ec["media"]
+            fila[f"error_combinado_{region}_desv"] = ec["desv"]
+            fila[f"error_combinado_{region}_ee"] = ec["error_estandar"]
+            for objetivo in ("dnbr", "pct"):
+                fila[f"mae_{objetivo}_{region}_media"] = r["metricas"][region][objetivo]["mae"]["media"]
+                fila[f"r2_{objetivo}_{region}_media"] = r["metricas"][region][objetivo]["r2"]["media"]
+            frente = r["frente_a_referencia"].get(region, {})
+            fila[f"dif_ref_{region}"] = frente.get("diferencia_media")
+            fila[f"ee_dif_ref_{region}"] = frente.get("error_estandar")
+            fila[f"mejora_ref_{region}"] = frente.get("mejora_significativa")
+        filas.append(fila)
+    return _csv(COLUMNAS_RESUMEN, filas)
+
+
+def serializar_prueba_csv(datos: Dict) -> str:
+    return _csv(COLUMNAS_PRUEBA, [_fila_modelo(m) for m in datos["prueba"]["modelos"]])
