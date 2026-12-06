@@ -81,7 +81,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T028 [P] Crear `tests/busqueda/integration/test_busqueda_real.py` (se omite sin `datos_reales.ruta_pwr3l()` o sin PyTorch; `--epocas 2` para acotar el tiempo): código 0; `particiones.csv` con 65 filas; reparto 63/15/13; ninguna corrida de prueba en las particiones y cada grupo en una sola; origen sin cambios (hash)
+- [X] T028 [P] Crear `tests/busqueda/integration/test_busqueda_real.py` (se omite sin `datos_reales.ruta_pwr3l()` o sin PyTorch; `--epocas 2` para acotar el tiempo): código 0; `particiones.csv` con 65 filas; reparto 63/15/13; ninguna corrida de prueba en las particiones y cada grupo en una sola; origen sin cambios (hash)
 - [ ] T029 [P] Añadir al `README.md` la sección «Búsqueda del tamaño de la red FNN-SELU (funcionalidad 012)»: qué compara, la región de plena potencia, la regla de elección, el comando, los archivos y cómo leer el resultado
 - [ ] T030 Ejecutar `buscar-tamano-fnn` con los datos reales dos veces (comprobar tablas idénticas salvo `segundos`), medir el tiempo y anotar los resultados en «Resultados con datos reales» de `specs/012-busqueda-tamano-fnn/quickstart.md`
 - [ ] T031 Ejecutar la suite completa con `IANUCLEAR_DATOS` y comprobar que todo pasa
