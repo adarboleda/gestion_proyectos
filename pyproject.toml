@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "preparacion-datos"
 version = "0.1.0"
-description = "Preparación sin fuga de los datos NPPAD (001) y PWR 3L (002-004), clasificador de Etapa 1 (005), regla determinista de ATWS (006), tiempo de detección desde la falla (008), clasificador de Etapa 2 (009) y evaluación del diagnóstico con abstención y validación cruzada (011) y búsqueda del tamaño de la red FNN-SELU (012)"
+description = "Preparación sin fuga de los datos NPPAD (001) y PWR 3L (002-004), clasificador de Etapa 1 (005), regla determinista de ATWS (006), tiempo de detección desde la falla (008), clasificador de Etapa 2 (009), evaluación del diagnóstico (011), estimador térmico FNN-SELU con penalización física (012) y búsqueda del tamaño de la red FNN-SELU (012)"
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2",
@@ -26,6 +26,7 @@ evaluar-regla-atws = "regla_atws.cli:main"
 medir-tiempo-deteccion = "tiempo_deteccion.cli:main"
 entrenar-etapa2 = "clasificador_etapa2.cli:main"
 evaluar-diagnostico = "evaluacion_diagnostico.cli:main"
+entrenar-estimador-termico = "estimador_termico.cli:main"
 buscar-tamano-fnn = "busqueda_fnn.cli:main"
 
 [tool.setuptools.packages.find]
