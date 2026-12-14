@@ -37,3 +37,11 @@ DISTINTO = "distinto"
 
 NINGUN_PROCEDIMIENTO = "ninguno"
 DECIMALES = 6
+
+COLUMNAS_LINEA = (
+    "corrida", "clase_real", "familia_real", "segundo", "desde_inicio_s", "fase", "familia_real_t",
+    "p_NORM", "p_LOCA", "p_TRANS", "diagnostico", "confirmada", "rama", "p_rama_LOCA", "p_rama_LOCAC",
+    "decision_atws", "procedimiento", "revision_humana", "conflicto_atws", "procedimiento_esperado",
+    "resultado_procedimiento", "dnbr_est", "pct_est", "dnbr_real", "pct_real", "alerta_est", "alerta_real",
+    "alertas_acumuladas", "explicado", "aviso",
+)

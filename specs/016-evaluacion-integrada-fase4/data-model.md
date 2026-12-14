@@ -10,6 +10,7 @@ No hay base de datos: son registros en memoria que se publican como CSV y JSON.
 | `clase_real` | texto | NORM, LOCA, LOCAC, TRIP_OK o ATWS |
 | `familia_real` | texto | NORM, LOCA o TRANS (`FAMILIA_DE_CLASE`) |
 | `segundo` | entero | 0…299 |
+| `desde_inicio_s` | entero o vacío | `segundo` menos el inicio del evento (redondeado hacia arriba); vacío en NORM (FR-004) |
 | `fase` | texto | `sin_falla` (NORM), `antes_falla`, `desde_falla` o `sin_referencia` (corrida incierta) |
 | `familia_real_t` | texto | NORM si la corrida es NORM o `antes_falla`; la familia de su clase si `desde_falla`; vacío si `sin_referencia` |
 | `p_NORM`, `p_LOCA`, `p_TRANS` | decimal | Probabilidades de la Etapa 1 con datos hasta `segundo`; vacías si `segundo < 5` |
