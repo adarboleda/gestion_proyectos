@@ -77,8 +77,8 @@
 
 **Independent Test**: simulando SHAP ausente o con fallo, la explicación sale por oclusión con el mismo formato, y con `ambos` se obtiene el acuerdo.
 
-- [ ] T022 [P] [US3] Crear `tests/explicabilidad/unit/test_explicabilidad_respaldo.py`: (a) con `shap` ausente (`sys.modules` parcheado) `metodo="auto"` devuelve `metodo="oclusion"` y `motivo_metodo="SHAP no disponible"` con el mismo formato (SC-002); (b) con un error forzado en SHAP, ese diagnóstico sale por oclusión con el error en el motivo y el diagnóstico siguiente vuelve a usar SHAP; (c) si la aditividad de SHAP se incumple, cae a oclusión con el motivo «aditividad no cumplida»; (d) `metodo="shap"` sin la biblioteca lanza `RuntimeError`; (e) `metodo="ambos"` devuelve los dos conjuntos de aportes, la coincidencia de los 3 primeros y la correlación; (f) `metodo="oclusion"` nunca importa `shap`
-- [ ] T023 [US3] Ejecutar la prueba de T022 y comprobar que **falla**
+- [X] T022 [P] [US3] Crear `tests/explicabilidad/unit/test_explicabilidad_respaldo.py`: (a) con `shap` ausente (`sys.modules` parcheado) `metodo="auto"` devuelve `metodo="oclusion"` y `motivo_metodo="SHAP no disponible"` con el mismo formato (SC-002); (b) con un error forzado en SHAP, ese diagnóstico sale por oclusión con el error en el motivo y el diagnóstico siguiente vuelve a usar SHAP; (c) si la aditividad de SHAP se incumple, cae a oclusión con el motivo «aditividad no cumplida»; (d) `metodo="shap"` sin la biblioteca lanza `RuntimeError`; (e) `metodo="ambos"` devuelve los dos conjuntos de aportes, la coincidencia de los 3 primeros y la correlación; (f) `metodo="oclusion"` nunca importa `shap`
+- [X] T023 [US3] Ejecutar la prueba de T022 y comprobar que **falla**
 - [ ] T024 [US3] Completar `explicar_etapa1` y `explicar_etapa2` en `src/explicabilidad/explicador.py` con `auto` (SHAP con respaldo y motivo), `ambos` y el control de aditividad (FR-007, FR-008, FR-016)
 
 **Checkpoint**: la explicación siempre se entrega y los dos métodos se pueden contrastar.
