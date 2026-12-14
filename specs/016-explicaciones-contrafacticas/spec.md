@@ -7,6 +7,21 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q1: ¿Cómo se define operativamente «que el sistema recomiende otro procedimiento»?  
+  → A1: Se evalúa la recomendación con umbral `0.80` del clasificador de Etapa 1 (`clasificador_etapa1`) y se mapea al procedimiento EOP mediante `mapeo_eop.mapeo.procedimiento` (`NORM → []`, `LOCA → ["E-1", "ES-1.2"]`, `TRANS (sin ATWS) → ["E-0"]`, `TRANS (ATWS) → ["FR-S.1"]`, `INCIERTO → revisión humana`). Se prioriza cambiar a un **procedimiento firme distinto** (`tipo_cambio = "cambio_procedimiento"`); si ninguna combinación hasta `max_variables` lo alcanza, se reporta un cambio hacia **abstención** (`INCIERTO` / revisión humana, `tipo_cambio = "abstencion"`). Si `atws=True`, la regla determinista de 006 mantiene `FR-S.1` en paralelo y la narrativa lo aclara explícitamente.
+- Q2: ¿Cómo se prueban combinaciones de más de dos variables sin explosión combinatoria sobre 26 sensores?  
+  → A2: Búsqueda progresiva determinista por cardinalidad creciente `k = 1, 2, ..., max_variables` (`max_variables = 5` por defecto, configurable hasta `26`). Para `k = 1` se prueban las 26 variables y se ordenan según la ganancia de probabilidad hacia la familia objetivo; para `k = 2..5` se enumeran combinaciones sobre las `top_m = 6` candidatas más sensibles (`C(6,2)=15`, `C(6,3)=20`, `C(6,4)=15`, `C(6,5)=6`, total 56 combinaciones por familia objetivo, todas evaluadas en batch sobre `alpha = 0.1..1.0`); y para `k > 6` se prueban prefijos `top-k` ampliando el conjunto candidato.
+- Q3: ¿De dónde salen los perfiles objetivo hacia los que se interpolan las variables?  
+  → A3: Son promedios temporales `(30, 26)` por familia (`NORM`, `LOCA`, `TRANS`) calculados **exclusivamente** sobre las ventanas de las corridas listadas como `train` en `modelo.json`, previa verificación de no fuga con `explicabilidad.referencia.verificar_modelo`.
+- Q4: ¿Qué instantes fijos se evalúan sobre el conjunto de prueba de PWR 3L?  
+  → A4: Los mismos que `015-explicabilidad-shap`: `10 s` y `30 s` posteriores al inicio del evento en corridas de evento (`LOCA`, `LOCAC`, `ATWS`, `TRIP_OK`) y un instante fijo `t = 60 s` en corridas `NORM`.
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explicación contrafáctica orientada a procedimiento EOP (Priority: P1)
