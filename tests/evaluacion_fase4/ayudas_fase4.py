@@ -169,7 +169,34 @@ class ModeloQueFalla:
         raise AssertionError("la Etapa 2 no debe ejecutarse")
 
 
-def componentes_sinteticos(curvas=None, estimador=None, clasificador2=None, corridas=None):
+def clasificador_constante(probabilidades):
+    """Clasificador de Etapa 1 que da siempre las mismas probabilidades (NORM, LOCA, TRANS)."""
+    import torch
+
+    logaritmos = torch.log(torch.tensor(probabilidades, dtype=torch.float32))
+
+    class _Constante(torch.nn.Module):
+        def forward(self, x):
+            return logaritmos.expand(len(x), -1)
+
+    return SimpleNamespace(
+        modelo=_Constante(), media=np.zeros(26), escala=np.ones(26), umbral=0.8,
+        configuracion=configuracion_etapa1(LISTAS), familias=["NORM", "LOCA", "TRANS"],
+    )
+
+
+class Etapa2Incierta:
+    """Etapa 2 que siempre se abstiene (UNCERTAIN) cuando se le consulta con la familia LOCA."""
+
+    umbral = 0.8
+
+    def clasificar(self, serie, familia_etapa1="LOCA"):
+        if familia_etapa1 != "LOCA":
+            return {"probabilidades": None, "recomendacion": "NO_APLICA"}
+        return {"probabilidades": {"LOCA": 0.55, "LOCAC": 0.45}, "recomendacion": "UNCERTAIN"}
+
+
+def componentes_sinteticos(curvas=None, estimador=None, clasificador1=None, clasificador2=None, corridas=None):
     """`Componentes` armado a mano: clasificadores de 015, regla calibrada solo con entrenamiento."""
     from evaluacion_fase4.componentes import Componentes
     from explicabilidad.referencia import Referencia
@@ -185,7 +212,7 @@ def componentes_sinteticos(curvas=None, estimador=None, clasificador2=None, corr
     assert regla.umbral == calibrar([c for c in casos if c.conjunto == "train"]).umbral
     return Componentes(
         pruebas=pruebas,
-        clasificador1=clasificador_etapa1(),
+        clasificador1=clasificador1 or clasificador_etapa1(),
         clasificador2=clasificador2 or clasificador_etapa2(),
         estimador=estimador or EstimadorFalso(pruebas, curvas),
         referencia1=Referencia("etapa1", tuple(VARIABLES_ENTRADA), np.zeros(26), np.zeros(26), []),
