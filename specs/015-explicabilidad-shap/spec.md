@@ -8,6 +8,15 @@
 
 **Input**: User description: "Explicabilidad local con SHAP (responsable Abner Arboleda) para el sistema consultivo IANuclear en PWR 3L. Para cada diagnóstico que emite el sistema en un instante (la familia del evento de la Etapa 1 y, cuando es LOCA, la rama caliente o fría de la Etapa 2), indicar qué sensores lo justifican, con una frase legible para el operador en unidades físicas (por ejemplo, la presión del primario cayó X bar en los últimos Y s). La atribución local se calcula con SHAP. Incluir un método de respaldo por oclusión que se use cuando SHAP no esté disponible o falle, y que permita contrastar ambos métodos. La explicación es consultiva y nunca sustituye al diagnóstico ni a la regla de ATWS. Sin fuga de datos y reproducible."
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: ¿En qué instantes de las corridas de prueba se evalúan las explicaciones? → A: Fijos: 10 s y 30 s después del inicio del evento en cada corrida de evento y un instante fijo de operación normal (t = 60 s) en NORM.
+- Q: ¿Con qué valor de referencia se neutraliza un sensor en la oclusión (y se toma de fondo en SHAP)? → A: La mediana de cada sensor en las corridas NORM de entrenamiento (operación normal típica); ocluir un sensor equivale a «se comporta como en normalidad».
+- Q: ¿Cómo se tratan los sensores redundantes de los lazos A y B? → A: Separados, como los ve el modelo; si A y B de un par aparecen juntos entre los 3 primeros, la frase lo indica.
+- Q: ¿Cómo se agrega el aporte de SHAP de una variable sobre los 30 s de la ventana? → A: Suma firmada de sus aportes en los pasos de la ventana, que conserva la aditividad de SHAP (suma de aportes = salida − base) y el signo.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explicar con sensores y una frase en unidades físicas el diagnóstico de la Etapa 1 (Priority: P1)
@@ -97,7 +106,9 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 - **FR-003**: Cada sensor señalado MUST ir acompañado de una frase en español, legible para el operador, que cite magnitudes en las unidades físicas del catálogo de sensores (bar, °C, t/h, %, m), el valor inicial y final en la ventana vista por el modelo, y hacia qué clase empuja.
 - **FR-004**: Las frases MUST usar solo valores calculados de los datos de la ventana vista por el modelo y solo unidades documentadas en el catálogo; si no hay unidad documentada, MUST decirlo.
 - **FR-005**: La atribución local MUST calcularse con SHAP como método principal, sobre el mismo modelo guardado y con las mismas entradas escaladas que usa el clasificador.
-- **FR-006**: El sistema MUST ofrecer un método de oclusión como respaldo: reemplaza un sensor a la vez por su valor de referencia (obtenido solo de las corridas de entrenamiento) y mide la caída de la probabilidad de la clase diagnosticada.
+- **FR-005a**: El aporte de un sensor MUST ser la suma firmada de sus aportes SHAP en todos los pasos de la ventana vista por el modelo, de modo que la suma de los aportes de todos los sensores más el valor base sea igual a la salida del modelo para esa clase (aditividad, con tolerancia numérica documentada).
+- **FR-006**: El sistema MUST ofrecer un método de oclusión como respaldo: reemplaza un sensor a la vez (en toda la ventana) por su valor de referencia, la mediana del sensor en las corridas NORM de entrenamiento, y mide la caída de la probabilidad de la clase diagnosticada.
+- **FR-006a**: Los sensores de los lazos A y B MUST explicarse por separado, como los recibe el modelo; si ambos de un par redundante aparecen entre los 3 primeros, la frase MUST indicarlo.
 - **FR-007**: El sistema MUST usar el respaldo por oclusión, con el mismo formato de salida, cuando SHAP no esté instalado o falle en un diagnóstico, y MUST registrar el método usado y el motivo del cambio.
 - **FR-008**: El sistema MUST permitir calcular ambos métodos sobre el mismo diagnóstico y reportar su acuerdo (coincidencia de los 3 primeros sensores y correlación de los aportes).
 - **FR-009**: La explicación en un instante `t` MUST usar solo datos con tiempo menor o igual a `t`; los valores de referencia y los datos de fondo de SHAP MUST salir solo de las corridas de entrenamiento del reparto de 004, y los modelos y escaladores MUST ser los guardados por 005 y 009 sin reentrenarlos.
@@ -137,7 +148,7 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 - Las 26 variables medibles y sus unidades salen del catálogo de sensores de la documentación experta del dataset (`respuesta_experta_fase5/Phase5_feedback_answers.md`): P y presiones en bar, temperaturas en °C, caudales en t/h, niveles y potencias en %, nivel de la vasija en m, RM1 en unidades de PCTRAN. Las unidades de los canales de la Etapa 2 (PWR y PWNT) se toman del mismo catálogo; si PWR no tiene unidad documentada, la frase lo declara.
 - «Sensor que justifica el diagnóstico» significa que su comportamiento en la ventana contribuye a la decisión del modelo, no que sea la causa física del evento.
 - El número de sensores mostrados es 3 por defecto; el umbral de «cambio relevante» se toma del ruido documentado de cada sensor.
-- Los instantes evaluados sobre las corridas de prueba son los segundos posteriores al inicio del evento (10 s y 30 s) y un instante de operación normal; los fija el plan y se reportan.
+- Los instantes evaluados sobre las corridas de prueba son 10 s y 30 s después del inicio del evento (corridas LOCA, LOCAC, ATWS y TRIP_OK) y t = 60 s en las corridas NORM; el instante de inicio del evento es el que ya usan 005 y 008.
 - La regla de ATWS (006) tiene su condición explícita y queda fuera: esta funcionalidad no la explica ni la modifica.
 - El estimador térmico (012) y el mapeo EOP (014) quedan fuera; la explicación de sus salidas sería otra funcionalidad.
 - La biblioteca SHAP es una dependencia opcional del proyecto: sin ella, el respaldo por oclusión cubre todo el alcance.
