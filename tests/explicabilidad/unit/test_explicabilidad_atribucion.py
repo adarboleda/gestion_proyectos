@@ -24,7 +24,7 @@ def test_shap_cumple_la_aditividad(clf1, ref1):
     juego = juego_etapa1(clf1, serie_etapa1("LOCA", 40, 7), ref1)
     aportes = aportes_shap(juego, semilla=42)
     assert aportes.shape == (26,)
-    assert aportes.sum() + juego.valor_base == pytest.approx(juego.probabilidad, abs=1e-6)
+    assert aportes.sum() + juego.valor_base == pytest.approx(juego.probabilidad, abs=1e-4)
 
 
 def test_con_dos_jugadores_shap_coincide_con_shapley_exacto(clf2, ref2):

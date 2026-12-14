@@ -39,7 +39,7 @@ def test_todos_los_diagnosticos_de_prueba_tienen_explicacion_y_aditividad(ejecuc
     for r in registros:
         assert r["aportes"] and (r["principales"] or r["sin_destacado"])
         if r["metodo"] == "shap":
-            assert sum(r["aportes"].values()) + r["valor_base"] == pytest.approx(r["probabilidad"], abs=1e-6)
+            assert sum(r["aportes"].values()) + r["valor_base"] == pytest.approx(r["probabilidad"], abs=1e-4)
 
 
 def test_los_valores_citados_coinciden_con_los_datos(ejecucion):

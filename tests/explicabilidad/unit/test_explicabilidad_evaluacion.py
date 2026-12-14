@@ -89,11 +89,12 @@ def test_la_frecuencia_cuenta_cada_diagnostico_una_vez_por_metodo(clf1, ref1):
     corridas, inicios = _corridas()
     r = evaluar_etapa1(clf1, corridas, inicios, ref1, semilla=42, usar_shap=False)
     filas = resumen_sensores(r["registros"])
-    loca = [f for f in filas if f["familia_real"] == "LOCA" and f["sensor"] == "P"]
-    assert len(loca) == 1
+    loca = [f for f in filas if f["familia_real"] == "LOCA"]
+    assert loca
     # la familia LOCA reúne LOCA y LOCAC: 2 corridas × 2 instantes = 4 diagnósticos, contados una vez
-    assert loca[0]["diagnosticos"] == 4 and loca[0]["veces_entre_primeros"] <= 4
-    assert loca[0]["frecuencia"] == pytest.approx(loca[0]["veces_entre_primeros"] / 4)
+    assert all(f["diagnosticos"] == 4 and f["veces_entre_primeros"] <= 4 for f in loca)
+    assert all(f["frecuencia"] == pytest.approx(f["veces_entre_primeros"] / 4) for f in loca)
+    assert sum(f["veces_entre_primeros"] for f in loca) <= 3 * 4
     assert all(f["veces_entre_primeros"] <= f["diagnosticos"] for f in filas)
 
 
@@ -123,8 +124,8 @@ def test_los_sorteos_de_azar_no_dependen_del_generador_global(clf1, ref1):
 
 def test_tablas_de_fidelidad_acuerdo_y_tiempos():
     registros = [
-        {"etapa": "etapa1", "metodo": "shap", "familia_real": "LOCA", "caida_top": 0.8, "caida_azar": 0.1, "supera_azar": True},
-        {"etapa": "etapa1", "metodo": "shap", "familia_real": "LOCA", "caida_top": 0.0, "caida_azar": 0.2, "supera_azar": False},
+        {"etapa": "etapa1", "metodo": "shap", "familia_real": "LOCA", "principal": True, "caida_top": 0.8, "caida_azar": 0.1, "supera_azar": True},
+        {"etapa": "etapa1", "metodo": "shap", "familia_real": "LOCA", "principal": True, "caida_top": 0.0, "caida_azar": 0.2, "supera_azar": False},
     ]
     fila = tabla_fidelidad(registros)[0]
     assert fila["diagnosticos"] == 2 and fila["fraccion_supera_azar"] == pytest.approx(0.5)

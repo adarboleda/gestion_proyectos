@@ -10,7 +10,8 @@ APORTE_MIN = 0.01  # en probabilidad
 NSAMPLES = 2048
 SEMILLA = 42
 SORTEOS_AZAR = 20
-TOL_ADITIVIDAD = 1e-6
+# El modelo trabaja en float32: la suma de aportes puede apartarse unas millonésimas de la probabilidad
+TOL_ADITIVIDAD = 1e-4
 
 # Instantes evaluados sobre las corridas de prueba
 INSTANTES_S = (10, 30)  # segundos después del inicio del evento

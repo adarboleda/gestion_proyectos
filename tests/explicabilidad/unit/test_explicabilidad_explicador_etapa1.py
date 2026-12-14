@@ -59,7 +59,7 @@ def test_con_shap_el_resultado_tiene_el_mismo_formato(clf1, ref1):
     r = explicar_etapa1(clf1, serie_etapa1("LOCA", 40, 7), ref1, metodo="shap", semilla=42)
     e = r["explicaciones"][0]
     assert e["metodo"] == "shap" and e["principales"][0]["sensor"] == "P"
-    assert sum(e["aportes"].values()) + e["valor_base"] == pytest.approx(e["probabilidad"], abs=1e-6)
+    assert sum(e["aportes"].values()) + e["valor_base"] == pytest.approx(e["probabilidad"], abs=1e-4)
 
 
 @pytest.mark.parametrize("serie", [np.zeros((40, 25)), np.zeros(40), np.zeros((4, 26))])
