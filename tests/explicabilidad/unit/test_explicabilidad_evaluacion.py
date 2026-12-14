@@ -59,10 +59,13 @@ def test_instantes_de_prueba_son_mas_10_y_mas_30_del_inicio_y_60_en_norm():
 def test_evaluar_etapa1_explica_todos_los_diagnosticos_de_prueba(clf1, ref1):
     corridas, inicios = _corridas()
     r = evaluar_etapa1(clf1, corridas, inicios, ref1, semilla=42, usar_shap=False)
-    claves = {(x["corrida"], x["instante_s"]) for x in r["registros"]}
+    principales = [x for x in r["registros"] if x["principal"]]
+    claves = {(x["corrida"], x["instante_s"]) for x in principales}
     assert claves == {("R61", 60), ("R63", 50), ("R63", 70), ("R64", 60), ("R64", 80), ("R65", 70), ("R65", 90)}
     assert {x["metodo"] for x in r["registros"]} == {"oclusion"}
-    assert all(x["principal"] and "caida_top" in x and "supera_azar" in x for x in r["registros"])
+    assert all("caida_top" in x and "supera_azar" in x for x in principales)
+    # solo un diagnóstico INCIERTO añade registros de la segunda clase (sin fidelidad propia)
+    assert all(x["principal"] or x["diagnostico"] in ("INCIERTO", "UNCERTAIN") for x in r["registros"])
     assert r["acuerdos"] == [] and {t["metodo"] for t in r["tiempos"]} == {"oclusion"}
     assert {x["familia_real"] for x in r["registros"]} == {"NORM", "LOCA", "TRANS"}
 
@@ -72,7 +75,7 @@ def test_con_shap_se_calculan_los_dos_metodos_y_el_acuerdo(clf1, ref1):
     corridas, inicios = _corridas()
     r = evaluar_etapa1(clf1, corridas, inicios, ref1, semilla=42, usar_shap=True)
     assert {x["metodo"] for x in r["registros"]} == {"shap", "oclusion"}
-    assert len(r["registros"]) == 14 and len(r["acuerdos"]) == 7
+    assert sum(1 for x in r["registros"] if x["principal"]) == 14 and len(r["acuerdos"]) == 7
     assert all(a["k"] == 3 for a in r["acuerdos"])
     assert {t["metodo"] for t in r["tiempos"]} == {"shap", "oclusion"}
 
