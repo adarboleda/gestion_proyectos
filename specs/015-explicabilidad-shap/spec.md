@@ -106,7 +106,7 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 - **FR-003**: Cada sensor señalado MUST ir acompañado de una frase en español, legible para el operador, que cite magnitudes en las unidades físicas del catálogo de sensores (bar, °C, t/h, %, m), el valor inicial y final en la ventana vista por el modelo, y hacia qué clase empuja.
 - **FR-004**: Las frases MUST usar solo valores calculados de los datos de la ventana vista por el modelo y solo unidades documentadas en el catálogo; si no hay unidad documentada, MUST decirlo.
 - **FR-005**: La atribución local MUST calcularse con SHAP como método principal, sobre el mismo modelo guardado y con las mismas entradas escaladas que usa el clasificador.
-- **FR-005a**: El aporte de un sensor MUST ser la suma firmada de sus aportes SHAP en todos los pasos de la ventana vista por el modelo, de modo que la suma de los aportes de todos los sensores más el valor base sea igual a la salida del modelo para esa clase (aditividad, con tolerancia numérica documentada).
+- **FR-005a**: El aporte de un sensor MUST ser un único valor firmado que agrupa todos los pasos de la ventana vista por el modelo (la ventana completa del sensor se trata como una unidad), de modo que la suma de los aportes de todos los sensores más el valor base sea igual a la probabilidad de la clase explicada (aditividad, con tolerancia numérica documentada).
 - **FR-006**: El sistema MUST ofrecer un método de oclusión como respaldo: reemplaza un sensor a la vez (en toda la ventana) por su valor de referencia, la mediana del sensor en las corridas NORM de entrenamiento, y mide la caída de la probabilidad de la clase diagnosticada.
 - **FR-006a**: Los sensores de los lazos A y B MUST explicarse por separado, como los recibe el modelo; si ambos de un par redundante aparecen entre los 3 primeros, la frase MUST indicarlo.
 - **FR-007**: El sistema MUST usar el respaldo por oclusión, con el mismo formato de salida, cuando SHAP no esté instalado o falle en un diagnóstico, y MUST registrar el método usado y el motivo del cambio.
@@ -116,7 +116,7 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 - **FR-011**: Toda explicación y todo reporte MUST incluir de forma visible el aviso consultivo y la aclaración de que los sensores señalados explican la decisión del modelo, no la causa física del evento ni sustituyen la lógica de protección ni la regla de ATWS.
 - **FR-012**: Una evaluación sobre las corridas de prueba MUST publicar, por etapa, familia y método: frecuencia con que cada sensor queda entre los 3 primeros, aporte medio, fidelidad frente al azar, acuerdo entre métodos y tiempo por explicación (mediana y percentil 95).
 - **FR-013**: La evaluación MUST reportar los resultados negativos (explicaciones que no superan al azar, desacuerdo entre métodos, sensores sin sentido físico) sin ajustar el modelo ni el criterio para mejorarlos.
-- **FR-014**: Las salidas MUST publicarse de forma atómica y MUST ser idénticas entre dos ejecuciones con la misma semilla y los mismos datos.
+- **FR-014**: Las salidas MUST publicarse de forma atómica y, salvo los tiempos de ejecución (que dependen de la máquina y se publican aparte), MUST ser idénticas entre dos ejecuciones con la misma semilla y los mismos datos.
 - **FR-015**: El sistema MUST rechazar, con un mensaje claro, series con forma inesperada, valores no finitos o menos filas que el mínimo del clasificador, igual que los clasificadores de 005 y 009.
 - **FR-016**: El sistema MUST dejar de depender de SHAP para funcionar: sin la biblioteca, todas las funciones de explicación y la evaluación siguen disponibles por oclusión y lo declaran.
 
@@ -140,7 +140,7 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 - **SC-005**: Sobre las corridas reales de prueba se publica, por etapa, familia y método, la frecuencia de sensores entre los 3 primeros, y se informa si la fidelidad supera al azar, con el resultado reportado tal como salga, favorable o no.
 - **SC-006**: Se reporta el acuerdo entre SHAP y oclusión (coincidencia de los 3 primeros sensores y correlación de aportes) sobre el mismo conjunto de diagnósticos; no se fija un umbral previo, pues no hay antecedente de qué acuerdo es razonable.
 - **SC-007**: Se reporta, por método, el tiempo mediano y el percentil 95 por explicación sobre las corridas de prueba; la meta de latencia del ciclo completo pertenece a la funcionalidad 013.
-- **SC-008**: Dos ejecuciones con la misma semilla producen tablas idénticas, y la evaluación se regenera con un solo comando documentado.
+- **SC-008**: Dos ejecuciones con la misma semilla producen tablas idénticas (salvo el archivo de tiempos), y la evaluación se regenera con un solo comando documentado.
 
 ## Assumptions
 
