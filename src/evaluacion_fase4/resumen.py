@@ -257,10 +257,13 @@ def _segundos_con(filas: List[Dict], campo: str, tipo: str) -> set:
 
 def _alertas(c: Componentes, por_corrida: Dict[str, List[Dict]]):
     filas_alerta, antes_demanda, en_norm = [], 0, 0
+    desde_demanda = []
     for corrida in c.pruebas:
         filas = por_corrida[corrida.id]
         regla = c.resultados_regla.get(corrida.id)
         t_demanda = regla.t_demanda if regla is not None else None
+        if t_demanda is not None:
+            desde_demanda += [f for f in filas if f["segundo"] >= t_demanda]
         for tipo in ("DNBR", "PCT"):
             est, real = _segundos_con(filas, "alerta_est", tipo), _segundos_con(filas, "alerta_real", tipo)
             previas = sum(1 for s in est | real if t_demanda is None or s < t_demanda)
@@ -282,6 +285,10 @@ def _alertas(c: Componentes, por_corrida: Dict[str, List[Dict]]):
         "aciertos": sum(a["aciertos"] for a in filas_alerta), "falsas_alarmas": sum(a["falsas_alarmas"] for a in filas_alerta),
         "omisiones": sum(a["omisiones"] for a in filas_alerta),
         "alertas_en_norm": en_norm, "alertas_antes_demanda": antes_demanda,
+        "dnbr_est_min_desde_demanda": min((f["dnbr_est"] for f in desde_demanda), default=None),
+        "dnbr_real_min_desde_demanda": min((f["dnbr_real"] for f in desde_demanda), default=None),
+        "pct_est_max_desde_demanda": max((f["pct_est"] for f in desde_demanda), default=None),
+        "pct_real_max_desde_demanda": max((f["pct_real"] for f in desde_demanda), default=None),
         "limites": {"dnbr_menor_que": DNBR_LIMITE, "pct_mayor_que_c": PCT_LIMITE},
     }
     return filas_alerta, resumen
@@ -311,6 +318,13 @@ def _limitaciones(c: Componentes, resumen: Dict) -> List[Dict]:
          "en ATWS se espera FR-S.1 desde la falla, aunque la regla solo decide tras la demanda de disparo más su espera.",
          "coincidencia de procedimiento", True),
     ]
+    alertas = resumen["alertas_resumen"]
+    if alertas["con_demanda"] and not (alertas["con_alerta_est"] or alertas["con_alerta_real"]):
+        lista.append((
+            "Ninguna corrida de prueba alcanzó los límites térmicos propuestos, ni con la estimación ni con las curvas "
+            f"reales (desde la demanda: DNBR real mínimo {alertas['dnbr_real_min_desde_demanda']:.3f}, PCT real máximo "
+            f"{alertas['pct_real_max_desde_demanda']:.1f} °C): el contraste de alertas no tiene casos positivos y no "
+            "demuestra que las alertas funcionen.", "alertas térmicas", True))
     etapa2 = resumen["etapa2"]
     if etapa2["segundos_loca_desde_falla"] and etapa2["no_corrio"]:
         lista.append((

@@ -182,3 +182,20 @@ def test_las_limitaciones_declaran_su_causa_verificada_o_no(base):
         assert palabra in textos, palabra
     assert all(set(x) == {"texto", "alcance", "causa_verificada"} for x in resumen["limitaciones"])
     assert resumen["aviso"] and resumen["aviso_limite"]
+
+
+def test_sin_alertas_el_resumen_lo_declara_con_los_extremos_alcanzados(base):
+    resumen, _ = base
+    alertas = resumen["alertas_resumen"]
+    assert alertas["con_alerta_est"] == 0 and alertas["con_alerta_real"] == 0
+    assert alertas["dnbr_est_min_desde_demanda"] == 2.0 and alertas["pct_real_max_desde_demanda"] == 400.0
+    assert alertas["dnbr_real_min_desde_demanda"] == 2.0 and alertas["pct_est_max_desde_demanda"] == 400.0
+    textos = " ".join(x["texto"] for x in resumen["limitaciones"])
+    assert "Ninguna corrida de prueba alcanzó los límites térmicos" in textos
+
+
+def test_con_alertas_no_se_declara_que_ninguna_corrida_alcanzo_los_limites():
+    resumen, _ = _con_alertas()
+    assert resumen["alertas_resumen"]["con_alerta_est"] == 1
+    assert resumen["alertas_resumen"]["dnbr_real_min_desde_demanda"] == 1.0
+    assert "Ninguna corrida de prueba alcanzó" not in " ".join(x["texto"] for x in resumen["limitaciones"])

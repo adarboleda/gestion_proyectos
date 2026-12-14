@@ -171,7 +171,7 @@ def _texto_metas(resumen: Dict) -> List[str]:
 
 
 def _reporte(c: Componentes, resumen: Dict, explicaciones: Dict) -> str:
-    anchos = (11, 13, 9, 9, 9, 9, 9, 9, 9)
+    anchos = (14, 14, 10, 10, 10, 10, 12, 10, 11)
     lineas = [
         "Evaluación integrada de la Fase 4 (funcionalidad 016) — PWR 3L", "",
         AVISO, AVISO_LIMITE, "",
@@ -183,7 +183,7 @@ def _reporte(c: Componentes, resumen: Dict, explicaciones: Dict) -> str:
         "   Procedimiento: coincide con el esperado para la clase real, ninguno (no se recomendó o INCIERTO) o distinto "
         "(incluye falsas alarmas).",
         "   " + _fila(("Familia real", "Fase", "Corridas", "Segundos", "Correcto", "Abstenc.", "Error alta", "Proc. ok",
-                       "Proc. ning."), anchos[:9]) + "  Proc. dist.  Sin diag.",
+                       "Proc. ning."), anchos) + "  Proc. dist.  Sin diag.",
     ]
     for g in resumen["indicadores"]:
         lineas.append("   " + _fila((g["familia_real"], g["fase"], g["corridas"], g["segundos"], g["correcto"],
@@ -220,12 +220,19 @@ def _reporte(c: Componentes, resumen: Dict, explicaciones: Dict) -> str:
         f"   Segundos de alerta: aciertos {a['aciertos']}, falsas alarmas {a['falsas_alarmas']}, omisiones "
         f"{a['omisiones']}; alertas en NORM: {a['alertas_en_norm']}; alertas antes de la demanda: "
         f"{a['alertas_antes_demanda']}.",
-        "   " + _fila(("Corrida", "Tipo", "Acierto", "Falsa al.", "Omisión", "1ª est.", "1ª real"), (11, 7, 9, 10, 9, 9, 9)),
     ]
-    for x in resumen["alertas"]:
-        if x["segundos_alerta_est"] or x["segundos_alerta_real"]:
-            lineas.append("   " + _fila((x["corrida"], x["tipo"], x["aciertos"], x["falsas_alarmas"], x["omisiones"],
-                                        _numero(x["primera_est_s"]), _numero(x["primera_real_s"])), (11, 7, 9, 10, 9, 9, 9)))
+    con_alertas = [x for x in resumen["alertas"] if x["segundos_alerta_est"] or x["segundos_alerta_real"]]
+    if con_alertas:
+        lineas.append("   " + _fila(("Corrida", "Tipo", "Acierto", "Falsa al.", "Omisión", "1ª est.", "1ª real"),
+                                    (11, 7, 10, 10, 10, 10, 10)))
+    else:
+        lineas.append(f"   Ninguna corrida de prueba tiene alertas, ni estimadas ni reales (desde la demanda: DNBR real "
+                      f"mínimo {_numero(a['dnbr_real_min_desde_demanda'])}, DNBR estimado mínimo "
+                      f"{_numero(a['dnbr_est_min_desde_demanda'])}; PCT real máximo {_numero(a['pct_real_max_desde_demanda'])} °C, "
+                      f"PCT estimado máximo {_numero(a['pct_est_max_desde_demanda'])} °C).")
+    for x in con_alertas:
+        lineas.append("   " + _fila((x["corrida"], x["tipo"], x["aciertos"], x["falsas_alarmas"], x["omisiones"],
+                                    _numero(x["primera_est_s"]), _numero(x["primera_real_s"])), (11, 7, 10, 10, 10, 10, 10)))
     ex = resumen["explicaciones"]
     lineas += [
         "", "6. Explicaciones en los instantes fijos de 015 (+10 s y +30 s del inicio del evento; t = 60 s en NORM)",

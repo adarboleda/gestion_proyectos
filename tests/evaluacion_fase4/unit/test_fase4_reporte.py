@@ -128,3 +128,10 @@ def test_solo_tiempos_csv_cambia_si_cambian_los_tiempos(entorno, archivos):
     assert distintos == ["tiempos.csv"]
     tiempos = _csv(nuevos["tiempos.csv"])
     assert tiempos[0] == ["etapa", "componente", "n", "mediana_s", "p95_s"] and tiempos[1][:3] == ["etapa1", "etapa1", "1"]
+
+
+def test_el_reporte_dice_cuando_ninguna_corrida_tiene_alertas_y_las_columnas_no_se_pegan(archivos):
+    reporte = archivos["reporte.txt"]
+    assert "Ninguna corrida de prueba tiene alertas, ni estimadas ni reales" in reporte
+    cabecera = next(linea for linea in reporte.splitlines() if "Familia real" in linea)
+    assert "Abstenc.Error" not in cabecera and "ok" in cabecera
