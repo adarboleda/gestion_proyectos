@@ -392,6 +392,42 @@ Detalle: [specs/012-busqueda-tamano-fnn/quickstart.md](specs/012-busqueda-tamano
 
 ---
 
+## Explicabilidad local con SHAP (funcionalidad 015)
+
+Indica **qué sensores justifican cada diagnóstico** de las Etapas 1 y 2 de **PWR 3L**, con una frase legible en unidades físicas (por ejemplo: «Presión del primario (P) bajó 12,3 bar en los últimos 30 s (de 158,2 a 145,9 bar); por debajo de lo normal; empuja hacia LOCA (+0,213)»). La atribución local se calcula con **SHAP** y hay un **método de respaldo por oclusión**, que se usa cuando SHAP no está disponible, falla o no cumple la aditividad, y que sirve para contrastar ambos métodos. La explicación es **consultiva**: describe la decisión del modelo, no la causa física del evento, y no sustituye al diagnóstico ni a la regla de ATWS.
+
+**Preparar** (SHAP es opcional; sin él se explica solo por oclusión):
+
+```powershell
+uv pip install -e ".[explicabilidad]"
+```
+
+**Ejecutar** (necesita `modelos\etapa1` y `modelos\etapa2` ya entrenados):
+
+```powershell
+.venv\Scripts\explicar-diagnostico.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L"
+```
+
+Opciones: `--etapa1`, `--etapa2`, `--salida` (por defecto `resultados_explicabilidad`), `--semilla` (42) y `--sin-shap` para forzar la oclusión. Códigos de salida: 0 correcto, 1 error de datos, de modelos o de fuga, 3 falta PyTorch.
+
+Publica de forma atómica, en `resultados_explicabilidad\` (no se versiona): `explicaciones.csv`, `resumen_sensores.csv`, `fidelidad.csv`, `acuerdo.csv`, `explicabilidad.json`, `reporte.txt` y `tiempos.csv`. Con la misma semilla todo es idéntico salvo `tiempos.csv`.
+
+**Cómo funciona.** Cada sensor es un «jugador»: 26 en la Etapa 1 y los canales `PWR` y `PWNT` en la Etapa 2. Un sensor ausente se reemplaza por su valor de operación normal (mediana de las corridas NORM de entrenamiento). Se listan hasta 3 sensores con aporte positivo de al menos 0,01. Si el diagnóstico es `INCIERTO` o `UNCERTAIN`, se explican las dos clases más probables y se dice que no es firme.
+
+**Limitaciones.** Los sensores redundantes de los lazos A y B se reparten el aporte; hay solo 13 corridas de prueba; la explicación no es causal; y con los datos reales la Etapa 2 casi no discrimina (aportes de 0,001 a 0,005), de modo que sus explicaciones son débiles.
+
+Uso desde Python:
+
+```python
+from clasificador_etapa1.prediccion import cargar
+from explicabilidad.explicador import explicar_etapa1
+resultado = explicar_etapa1(cargar("modelos/etapa1"), serie, referencia)  # serie: (T, 26) crudas
+```
+
+Detalle y resultados: [specs/015-explicabilidad-shap/quickstart.md](specs/015-explicabilidad-shap/quickstart.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.
