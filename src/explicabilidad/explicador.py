@@ -17,8 +17,13 @@ from explicabilidad.config import (
     AVISO,
     AVISO_LIMITE,
     K_LISTA,
+    K_SENSORES,
     METODOS,
+    MOTIVO_ADITIVIDAD,
+    MOTIVO_ERROR_SHAP,
+    MOTIVO_SIN_SHAP,
     SEMILLA,
+    TOL_ADITIVIDAD,
 )
 from explicabilidad.frases import frase_sensor, frase_sin_destacado, nota_redundancia
 from explicabilidad.juego import Juego, juego_etapa1, juego_etapa2
@@ -33,13 +38,29 @@ def _numero(valor: float, decimales: int = 2) -> str:
     return f"{valor:.{decimales}f}".replace(".", ",")
 
 
+def _shap_con_respaldo(juego: Juego, semilla: int):
+    """SHAP; si no está instalado, falla o incumple la aditividad, devuelve la oclusión con el motivo."""
+    try:
+        aportes = atribucion.aportes_shap(juego, semilla=semilla)
+    except atribucion.ShapNoDisponible:
+        return [(atribucion.aportes_oclusion(juego), "oclusion", MOTIVO_SIN_SHAP)]
+    except Exception as error:  # cualquier fallo de SHAP se registra y se usa el respaldo
+        return [(atribucion.aportes_oclusion(juego), "oclusion", MOTIVO_ERROR_SHAP.format(error=error))]
+    if abs(float(np.sum(aportes)) + juego.valor_base - juego.probabilidad) > TOL_ADITIVIDAD:
+        return [(atribucion.aportes_oclusion(juego), "oclusion", MOTIVO_ADITIVIDAD)]
+    return [(aportes, "shap", "")]
+
+
 def _calcular(juego: Juego, metodo: str, semilla: int):
-    """Devuelve (aportes, método usado, motivo del cambio de método)."""
+    """Lista de (aportes, método usado, motivo del cambio de método) según el método pedido."""
     if metodo == "shap":
-        return atribucion.aportes_shap(juego, semilla=semilla), "shap", ""
+        return [(atribucion.aportes_shap(juego, semilla=semilla), "shap", "")]
     if metodo == "oclusion":
-        return atribucion.aportes_oclusion(juego), "oclusion", ""
-    raise ValueError(f"El método {metodo!r} se resuelve en una versión posterior de la explicación.")
+        return [(atribucion.aportes_oclusion(juego), "oclusion", "")]
+    resultado = _shap_con_respaldo(juego, semilla)
+    if metodo == "ambos" and resultado[0][1] == "shap":
+        resultado.append((atribucion.aportes_oclusion(juego), "oclusion", ""))
+    return resultado
 
 
 def _clases_a_explicar(juego_base: Juego, firme: bool) -> List[str]:
@@ -98,25 +119,29 @@ def _armar(etapa: str, clasificador, juego_fn, serie, referencia, metodo: str, k
     firme = maxima >= clasificador.umbral
     diagnostico = clases[int(np.argmax(juego_base.probabilidades))] if firme else incierto
     ventana_raw = ventana_raw_fn(serie, instante, juego_base.filas_reales)
-    explicaciones = []
+    explicaciones, acuerdos = [], {}
     for clase in _clases_a_explicar(juego_base, firme):
         juego = juego_base if clase == juego_base.clase else juego_fn(
             clasificador, serie, referencia, instante=instante, clase=clase)
-        aportes, usado, motivo = _calcular(juego, metodo, semilla)
-        principales = _principales(juego, aportes, ventana_raw, referencia, canal, k)
-        sin_destacado = not principales
-        explicaciones.append({
-            "clase_explicada": clase, "metodo": usado, "motivo_metodo": motivo,
-            "valor_base": juego.valor_base, "probabilidad": juego.probabilidad,
-            "aportes": {v: float(a) for v, a in zip(juego.jugadores, aportes)},
-            "principales": principales, "sin_destacado": sin_destacado,
-            "frase_resumen": _resumen(diagnostico, firme, juego, principales, sin_destacado, clasificador.umbral),
-        })
+        resultados = _calcular(juego, metodo, semilla)
+        for aportes, usado, motivo in resultados:
+            principales = _principales(juego, aportes, ventana_raw, referencia, canal, k)
+            sin_destacado = not principales
+            explicaciones.append({
+                "clase_explicada": clase, "metodo": usado, "motivo_metodo": motivo,
+                "valor_base": juego.valor_base, "probabilidad": juego.probabilidad,
+                "aportes": {v: float(a) for v, a in zip(juego.jugadores, aportes)},
+                "principales": principales, "sin_destacado": sin_destacado,
+                "frase_resumen": _resumen(diagnostico, firme, juego, principales, sin_destacado,
+                                          clasificador.umbral),
+            })
+        if len(resultados) == 2:
+            acuerdos[clase] = atribucion.acuerdo(resultados[0][0], resultados[1][0], K_SENSORES[etapa])
     return {
         "etapa": etapa, "instante_s": juego_base.instante, "ventana_s": juego_base.filas_reales,
         "diagnostico": diagnostico, "firme": firme,
         "probabilidades": {c: float(p) for c, p in zip(clases, juego_base.probabilidades)},
-        "explicaciones": explicaciones, "aviso": AVISO, "aviso_limite": AVISO_LIMITE,
+        "explicaciones": explicaciones, "acuerdos": acuerdos, "aviso": AVISO, "aviso_limite": AVISO_LIMITE,
     }
 
 

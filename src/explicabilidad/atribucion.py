@@ -11,6 +11,10 @@ import numpy as np
 from explicabilidad.config import NSAMPLES, SEMILLA
 
 
+class ShapNoDisponible(RuntimeError):
+    """La biblioteca SHAP no está instalada."""
+
+
 def ordenar(aportes) -> np.ndarray:
     """Índices de mayor a menor aporte (estable ante empates)."""
     return np.argsort(-np.asarray(aportes, dtype=np.float64), kind="stable")
@@ -33,7 +37,7 @@ def aportes_shap(juego, semilla: int = SEMILLA, nsamples: int = NSAMPLES) -> np.
     try:
         import shap
     except ImportError as error:
-        raise RuntimeError("SHAP no está instalado: pip install -e \".[explicabilidad]\"") from error
+        raise ShapNoDisponible("SHAP no está instalado: pip install -e \".[explicabilidad]\"") from error
     m = juego.jugadores_n
     estado = np.random.get_state()
     try:
