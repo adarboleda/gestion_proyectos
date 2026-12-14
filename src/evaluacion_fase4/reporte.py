@@ -171,7 +171,7 @@ def _texto_metas(resumen: Dict) -> List[str]:
 
 
 def _reporte(c: Componentes, resumen: Dict, explicaciones: Dict) -> str:
-    anchos = (14, 14, 10, 10, 10, 10, 12, 10, 11)
+    anchos = (14, 14, 10, 10, 10, 10, 12, 10, 13)
     lineas = [
         "Evaluación integrada de la Fase 4 (funcionalidad 016) — PWR 3L", "",
         AVISO, AVISO_LIMITE, "",

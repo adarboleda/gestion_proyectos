@@ -134,4 +134,4 @@ def test_el_reporte_dice_cuando_ninguna_corrida_tiene_alertas_y_las_columnas_no_
     reporte = archivos["reporte.txt"]
     assert "Ninguna corrida de prueba tiene alertas, ni estimadas ni reales" in reporte
     cabecera = next(linea for linea in reporte.splitlines() if "Familia real" in linea)
-    assert "Abstenc.Error" not in cabecera and "ok" in cabecera
+    assert "Abstenc.Error" not in cabecera and "okProc" not in cabecera and "ok" in cabecera
