@@ -108,7 +108,7 @@
 
 - [X] T033 Ejecutar `quickstart.md` con los datos reales de PWR 3L (regenerando `modelos/etapa1` y `modelos/etapa2` si faltan): revisar los resultados, anotarlos con honestidad (también los desfavorables) en la sección «Resultados con datos reales» y comprobar que dos ejecuciones dan las mismas tablas
 - [X] T034 [P] Añadir al `README.md` la sección «Explicabilidad local con SHAP (funcionalidad 015)» con el comando, las salidas, el respaldo por oclusión y las limitaciones
-- [ ] T035 Ejecutar toda la suite (`pytest`) con y sin `IANUCLEAR_DATOS`, marcar las tareas como completadas y cerrar la sesión de métricas con `speckit-metricas-cerrar` registrando el modelo
+- [X] T035 Ejecutar toda la suite (`pytest`) con y sin `IANUCLEAR_DATOS`, marcar las tareas como completadas y cerrar la sesión de métricas con `speckit-metricas-cerrar` registrando el modelo
 
 ---
 
