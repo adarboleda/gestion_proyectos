@@ -66,7 +66,7 @@ Un registro por corrida, instante y clase explicada (dos clases si el diagnósti
 
 ## Meta
 
-`nombre`, `definicion` (texto exacto), `origen` (008, 005 o 009), `numerador`, `denominador`, `valor` (texto «n de m (p %)»), `cumple` (verdadero, falso o «sin datos») y, en la meta de diagnóstico y la de ATWS, `coincide_con_008` (comprobación cruzada).
+`nombre`, `definicion` (texto exacto), `origen` (008, 005 o 009), `numerador`, `denominador`, `valor` (texto «n de m (p %)»), `cumple` (verdadero, falso o «sin datos») y, en la meta de diagnóstico y la de ATWS, `coincide_con_008` (comprobación cruzada). Las metas se miden «sobre la recomendación integrada»: el diagnóstico integrado de cada segundo es la familia de la Etapa 1 (≥ 0,80, o INCIERTO) y la decisión de ATWS es la de la regla, así que coinciden por construcción con las funciones de 008 sobre las mismas probabilidades; el reporte lo declara y `coincide_con_008` lo verifica.
 
 ## Limitación
 
