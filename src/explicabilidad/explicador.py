@@ -8,6 +8,8 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
+from clasificador_etapa2.canales import desviacion_pico
+from clasificador_etapa2.config import FAMILIA_ACTIVADORA, INCIERTO, NO_APLICA
 from explicabilidad import atribucion
 from explicabilidad.catalogo import sensor
 from explicabilidad.config import (
@@ -134,3 +136,29 @@ def explicar_etapa1(clasificador, serie, referencia, *, metodo: str = "auto", k:
     """
     return _armar("etapa1", clasificador, juego_etapa1, serie, referencia, metodo, k, semilla, instante,
                   False, _ventana_raw_etapa1, "INCIERTO")
+
+def _ventana_raw_etapa2(serie, instante, filas) -> np.ndarray:
+    """Canales de desviación pico (los que ve el modelo) de los últimos segundos."""
+    arr = np.asarray(serie, dtype=np.float64)
+    if instante is not None:
+        arr = arr[: instante + 1]
+    pico = np.column_stack([desviacion_pico(arr[:, i]) for i in range(arr.shape[1])])
+    return pico[-filas:]
+
+
+def explicar_etapa2(clasificador, serie, familia_etapa1: str, referencia, *, metodo: str = "auto",
+                    k: int = K_LISTA, semilla: int = SEMILLA, instante: Optional[int] = None) -> Dict:
+    """Explica la rama (caliente o fría) decidida por la Etapa 2 con sus canales PWR y PWNT.
+
+    `serie`: (T, 2) de PWR y PWNT sin escalar desde t = 0. Si `familia_etapa1` no es LOCA responde
+    `NO_APLICA` sin calcular nada. Es una explicación consultiva de la decisión del modelo.
+    """
+    _comprobar_metodo(metodo)
+    if familia_etapa1 != FAMILIA_ACTIVADORA:
+        return {
+            "etapa": "etapa2", "instante_s": None, "ventana_s": None, "diagnostico": NO_APLICA,
+            "firme": False, "probabilidades": None, "explicaciones": [], "aviso": AVISO,
+            "aviso_limite": AVISO_LIMITE,
+        }
+    return _armar("etapa2", clasificador, juego_etapa2, serie, referencia, metodo, k, semilla, instante,
+                  True, _ventana_raw_etapa2, INCIERTO)
