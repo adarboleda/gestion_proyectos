@@ -196,6 +196,21 @@ class Etapa2Incierta:
         return {"probabilidades": {"LOCA": 0.55, "LOCAC": 0.45}, "recomendacion": "UNCERTAIN"}
 
 
+class Etapa2Fija:
+    """Etapa 2 que siempre decide la rama indicada con probabilidad 0,9 cuando la familia es LOCA."""
+
+    umbral = 0.8
+
+    def __init__(self, rama):
+        self.rama = rama
+
+    def clasificar(self, serie, familia_etapa1="LOCA"):
+        if familia_etapa1 != "LOCA":
+            return {"probabilidades": None, "recomendacion": "NO_APLICA"}
+        otra = "LOCAC" if self.rama == "LOCA" else "LOCA"
+        return {"probabilidades": {self.rama: 0.9, otra: 0.1}, "recomendacion": self.rama}
+
+
 def componentes_sinteticos(curvas=None, estimador=None, clasificador1=None, clasificador2=None, corridas=None):
     """`Componentes` armado a mano: clasificadores de 015, regla calibrada solo con entrenamiento."""
     from evaluacion_fase4.componentes import Componentes
