@@ -35,7 +35,9 @@
 
 - **Decisión**: por sensor, sobre la ventana real de `T = min(30, t + 1)` filas: valor inicial, valor final, cambio, y comparación con la referencia normal. Cambio relevante si `|Δ| ≥ 3σ` del catálogo; si no, «se mantuvo estable». Plantilla: «<nombre> (<variable>) <subió|bajó|se mantuvo> <Δ> <unidad> en los últimos <T> s (de <a> a <b> <unidad>); <valor respecto de lo normal>; empuja hacia <clase> (<aporte>).»
 - **Razón**: separa el movimiento (lo que el operador ve en el tiempo) del nivel (si está fuera de lo normal) y no inventa tendencias bajo el ruido.
-- **Etapa 2**: los canales son desviaciones pico; la frase cita cuánto subió la desviación en % y en cuántos segundos.
+- **Etapa 2**: los canales son desviaciones pico sin ruido documentado, así que no rige la regla de 3σ: la frase cita el valor del pico en % (inicio y final de la ventana) y hacia qué rama empuja.
+- **Qué sensores se listan**: en Etapa 1, hasta 3 con aporte positivo ≥ 0,01 (`APORTE_MIN`); en Etapa 2, siempre los 2 canales. `k` (3 y 1) solo se usa en la fidelidad y el acuerdo.
+- **Sorteos al azar**: generador propio `default_rng(semilla + índice del diagnóstico)`, independiente del `np.random.seed` que usa SHAP, para que el orden de las llamadas no cambie los resultados.
 
 ## 7. Fidelidad frente al azar y acuerdo
 

@@ -29,7 +29,7 @@ Un operador (o el analista que revisa una corrida) recibe el diagnóstico de la 
 
 **Acceptance Scenarios**:
 
-1. **Given** un instante en que la Etapa 1 recomienda LOCA, **When** se pide la explicación, **Then** se devuelven los 3 sensores con mayor aporte a favor de LOCA, cada uno con su aporte numérico y una frase en unidades físicas del catálogo (bar, °C, t/h, %, m).
+1. **Given** un instante en que la Etapa 1 recomienda LOCA, **When** se pide la explicación, **Then** se devuelven hasta 3 sensores con mayor aporte positivo a favor de LOCA, cada uno con su aporte numérico y una frase en unidades físicas del catálogo (bar, °C, t/h, %, m).
 2. **Given** un instante en que la Etapa 1 recomienda NORM, **When** se pide la explicación, **Then** la frase dice que ningún sensor se aparta de su comportamiento normal de forma relevante, o nombra los sensores que más sostienen la normalidad, sin inventar una desviación.
 3. **Given** un instante en que la Etapa 1 se abstiene (INCIERTO), **When** se pide la explicación, **Then** se indica explícitamente que no hay diagnóstico firme y se muestran los sensores que empujan hacia las dos familias más probables, sin presentar ninguna como confirmada.
 4. **Given** cualquier explicación, **When** se revisa, **Then** incluye de forma visible el aviso consultivo y declara que los sensores listados explican la decisión del modelo, no la causa física del evento.
@@ -79,8 +79,8 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 
 **Acceptance Scenarios**:
 
-1. **Given** las corridas de prueba y los modelos guardados, **When** se evalúa, **Then** se publica por familia y por método la frecuencia con que cada sensor queda entre los 3 primeros y su aporte medio.
-2. **Given** las mismas explicaciones, **When** se mide la fidelidad, **Then** se reporta la caída de confianza al ocluir los 3 sensores señalados frente a la caída al ocluir 3 sensores elegidos al azar (con semilla fija), y se declara si la explicación supera al azar o no.
+1. **Given** las corridas de prueba y los modelos guardados, **When** se evalúa, **Then** se publica por familia y por método la frecuencia con que cada sensor queda entre los primeros (3 en la Etapa 1, 1 en la Etapa 2) y su aporte medio.
+2. **Given** las mismas explicaciones, **When** se mide la fidelidad, **Then** se reporta la caída de confianza al ocluir los k sensores señalados (k = 3 en la Etapa 1, k = 1 en la Etapa 2) frente a la caída al ocluir k sensores elegidos al azar (con semilla fija), y se declara si la explicación supera al azar o no.
 3. **Given** que un sensor señalado como decisivo para LOCA no tiene sentido físico para el operador, **When** se publica el reporte, **Then** el hallazgo se declara como limitación, sin ocultarlo ni ajustarlo.
 4. **Given** dos ejecuciones con la misma semilla y los mismos datos, **When** se comparan, **Then** las tablas publicadas son idénticas.
 
@@ -101,20 +101,21 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 
 ### Functional Requirements
 
-- **FR-001**: El sistema MUST producir, para cada diagnóstico de Etapa 1 en un instante, la lista de los 3 sensores con mayor aporte a favor de la familia recomendada, con su aporte numérico firmado.
-- **FR-002**: El sistema MUST producir, para cada diagnóstico de Etapa 2 que no sea «no aplica», la lista de los canales de entrada con su aporte a favor de la rama decidida.
+- **FR-001**: El sistema MUST producir, para cada diagnóstico de Etapa 1 en un instante, la lista de hasta 3 sensores con mayor aporte a favor de la familia recomendada, con su aporte numérico firmado; solo se listan los sensores con aporte positivo de al menos 0,01 (en probabilidad), y si ninguno lo alcanza, la explicación MUST declarar que ningún sensor se destaca.
+- **FR-002**: El sistema MUST producir, para cada diagnóstico de Etapa 2 que no sea «no aplica», la lista de los 2 canales de entrada (PWR y PWNT) con su aporte firmado a favor de la rama decidida y una frase por canal. El canal de mayor aporte es el primero para fidelidad y acuerdo.
 - **FR-003**: Cada sensor señalado MUST ir acompañado de una frase en español, legible para el operador, que cite magnitudes en las unidades físicas del catálogo de sensores (bar, °C, t/h, %, m), el valor inicial y final en la ventana vista por el modelo, y hacia qué clase empuja.
 - **FR-004**: Las frases MUST usar solo valores calculados de los datos de la ventana vista por el modelo y solo unidades documentadas en el catálogo; si no hay unidad documentada, MUST decirlo.
+- **FR-004a**: En la Etapa 1, la frase distingue «subió», «bajó» o «se mantuvo estable» según el ruido documentado de cada sensor. En la Etapa 2, los canales son desviaciones pico y no tienen ruido documentado: la frase cita siempre el valor del pico y su nivel en %, sin esa distinción.
 - **FR-005**: La atribución local MUST calcularse con SHAP como método principal, sobre el mismo modelo guardado y con las mismas entradas escaladas que usa el clasificador.
 - **FR-005a**: El aporte de un sensor MUST ser un único valor firmado que agrupa todos los pasos de la ventana vista por el modelo (la ventana completa del sensor se trata como una unidad), de modo que la suma de los aportes de todos los sensores más el valor base sea igual a la probabilidad de la clase explicada (aditividad, con tolerancia numérica documentada).
 - **FR-006**: El sistema MUST ofrecer un método de oclusión como respaldo: reemplaza un sensor a la vez (en toda la ventana) por su valor de referencia, la mediana del sensor en las corridas NORM de entrenamiento, y mide la caída de la probabilidad de la clase diagnosticada.
 - **FR-006a**: Los sensores de los lazos A y B MUST explicarse por separado, como los recibe el modelo; si ambos de un par redundante aparecen entre los 3 primeros, la frase MUST indicarlo.
 - **FR-007**: El sistema MUST usar el respaldo por oclusión, con el mismo formato de salida, cuando SHAP no esté instalado o falle en un diagnóstico, y MUST registrar el método usado y el motivo del cambio.
-- **FR-008**: El sistema MUST permitir calcular ambos métodos sobre el mismo diagnóstico y reportar su acuerdo (coincidencia de los 3 primeros sensores y correlación de los aportes).
+- **FR-008**: El sistema MUST permitir calcular ambos métodos sobre el mismo diagnóstico y reportar su acuerdo (coincidencia de los k primeros sensores, con k = 3 en la Etapa 1 y k = 1 en la Etapa 2, y correlación de los aportes).
 - **FR-009**: La explicación en un instante `t` MUST usar solo datos con tiempo menor o igual a `t`; los valores de referencia y los datos de fondo de SHAP MUST salir solo de las corridas de entrenamiento del reparto de 004, y los modelos y escaladores MUST ser los guardados por 005 y 009 sin reentrenarlos.
 - **FR-010**: Cuando el diagnóstico es INCIERTO, la explicación MUST declararlo y no presentar ninguna clase como confirmada; cuando la Etapa 2 es «no aplica», MUST responder «no aplica» sin calcular atribuciones.
 - **FR-011**: Toda explicación y todo reporte MUST incluir de forma visible el aviso consultivo y la aclaración de que los sensores señalados explican la decisión del modelo, no la causa física del evento ni sustituyen la lógica de protección ni la regla de ATWS.
-- **FR-012**: Una evaluación sobre las corridas de prueba MUST publicar, por etapa, familia y método: frecuencia con que cada sensor queda entre los 3 primeros, aporte medio, fidelidad frente al azar, acuerdo entre métodos y tiempo por explicación (mediana y percentil 95).
+- **FR-012**: Una evaluación sobre las corridas de prueba MUST publicar, por etapa, familia y método: frecuencia con que cada sensor queda entre los primeros (3 en la Etapa 1, 1 en la Etapa 2), aporte medio, fidelidad frente al azar, acuerdo entre métodos y tiempo por explicación (mediana y percentil 95).
 - **FR-013**: La evaluación MUST reportar los resultados negativos (explicaciones que no superan al azar, desacuerdo entre métodos, sensores sin sentido físico) sin ajustar el modelo ni el criterio para mejorarlos.
 - **FR-014**: Las salidas MUST publicarse de forma atómica y, salvo los tiempos de ejecución (que dependen de la máquina y se publican aparte), MUST ser idénticas entre dos ejecuciones con la misma semilla y los mismos datos.
 - **FR-015**: El sistema MUST rechazar, con un mensaje claro, series con forma inesperada, valores no finitos o menos filas que el mínimo del clasificador, igual que los clasificadores de 005 y 009.
@@ -145,7 +146,7 @@ El analista corre una evaluación sobre las corridas de prueba que el modelo nun
 ## Assumptions
 
 - Los modelos explicados son los guardados por 005 (`modelos/etapa1`) y 009 (`modelos/etapa2`); esta funcionalidad no los reentrena ni los modifica. Si no existen, se regeneran con sus comandos documentados.
-- Las 26 variables medibles y sus unidades salen del catálogo de sensores de la documentación experta del dataset (`respuesta_experta_fase5/Phase5_feedback_answers.md`): P y presiones en bar, temperaturas en °C, caudales en t/h, niveles y potencias en %, nivel de la vasija en m, RM1 en unidades de PCTRAN. Las unidades de los canales de la Etapa 2 (PWR y PWNT) se toman del mismo catálogo; si PWR no tiene unidad documentada, la frase lo declara.
+- Las 26 variables medibles y sus unidades salen del catálogo de sensores de la documentación experta del dataset (`respuesta_experta_fase5/Phase5_feedback_answers.md`): P y presiones en bar, temperaturas en °C, caudales en t/h, niveles y potencias en %, nivel de la vasija en m, RM1 en unidades de PCTRAN. Los canales de la Etapa 2 (PWR y PWNT) se expresan en %: PWNT figura así en el catálogo y PWR (potencia térmica) está documentada en % en la funcionalidad 009. Si alguna variable no tuviera unidad documentada, la frase lo declara.
 - «Sensor que justifica el diagnóstico» significa que su comportamiento en la ventana contribuye a la decisión del modelo, no que sea la causa física del evento.
 - El número de sensores mostrados es 3 por defecto; el umbral de «cambio relevante» se toma del ruido documentado de cada sensor.
 - Los instantes evaluados sobre las corridas de prueba son 10 s y 30 s después del inicio del evento (corridas LOCA, LOCAC, ATWS y TRIP_OK) y t = 60 s en las corridas NORM; el instante de inicio del evento es el que ya usan 005 y 008.
