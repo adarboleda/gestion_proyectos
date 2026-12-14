@@ -73,7 +73,7 @@ def test_acuerdo_identico_invertido_y_parcial():
     a = np.array([0.5, 0.4, 0.3, 0.2, 0.1])
     assert acuerdo(a, a, 3) == {"coincidencia": 3, "correlacion": pytest.approx(1.0), "k": 3}
     invertido = acuerdo(a, a[::-1], 3)
-    assert invertido["coincidencia"] == 0
+    assert invertido["coincidencia"] == 1  # top3 {0,1,2} frente a {4,3,2}: solo coincide el 2
     assert invertido["correlacion"] == pytest.approx(-1.0)
     b = np.array([0.5, 0.1, 0.3, 0.4, 0.0])  # top3: 0, 3, 2 frente a 0, 1, 2
     parcial = acuerdo(a, b, 3)
