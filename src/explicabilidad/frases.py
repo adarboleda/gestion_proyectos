@@ -16,7 +16,10 @@ _DE_CANAL = {"PWR": "de la potencia térmica", "PWNT": "del flujo neutrónico"}
 
 
 def _num(valor: float, decimales: int) -> str:
-    return f"{valor:.{decimales}f}".replace(".", ",")
+    texto = f"{valor:.{decimales}f}"
+    if float(texto) == 0.0:  # un valor que redondea a cero no lleva signo menos
+        texto = texto.lstrip("-")
+    return texto.replace(".", ",")
 
 
 def _con_unidad(valor: float, decimales: int, unidad: str) -> str:

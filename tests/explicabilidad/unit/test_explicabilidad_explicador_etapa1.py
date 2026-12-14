@@ -10,7 +10,10 @@ from explicabilidad.explicador import explicar_etapa1
 
 
 def _coma(valor, decimales=1):
-    return f"{valor:.{decimales}f}".replace(".", ",")
+    texto = f"{valor:.{decimales}f}"
+    if float(texto) == 0.0:  # igual que las frases: lo que redondea a cero no lleva signo
+        texto = texto.lstrip("-")
+    return texto.replace(".", ",")
 
 
 def test_devuelve_hasta_tres_sensores_ordenados_por_aporte_a_favor_de_la_clase(clf1, ref1):

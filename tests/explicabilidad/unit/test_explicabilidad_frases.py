@@ -74,3 +74,9 @@ def test_frase_cuando_ningun_sensor_se_destaca():
     frase = frase_sin_destacado("NORM")
     assert frase.startswith("Ningún sensor se destaca")
     assert "NORM" in frase and "0,01" in frase
+
+
+def test_un_valor_que_redondea_a_cero_no_se_escribe_con_signo_menos():
+    frase = frase_sensor("WCHG", _ventana(23.77, -0.001), 0.2, "NORM", referencia=23.88)
+    assert "a 0,0 t/h" in frase or "a 0,00 t/h" in frase
+    assert "-0,0" not in frase
