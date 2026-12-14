@@ -428,6 +428,43 @@ Detalle y resultados: [specs/015-explicabilidad-shap/quickstart.md](specs/015-ex
 
 ---
 
+## Evaluación integrada de la Fase 4 (funcionalidad 016)
+
+Ejecuta el asistente consultivo de **PWR 3L** sobre **todo el conjunto de prueba**, segundo a segundo, y guarda las recomendaciones y las explicaciones de cada corrida. En cada segundo reúne, sin modificar los paquetes existentes: el diagnóstico de la **Etapa 1** (familia con p ≥ 0,80 o `INCIERTO`), la rama de la **Etapa 2** cuando la Etapa 1 dice LOCA, la decisión de la **regla de ATWS** (causal: `sin demanda`, `en espera`, `posible ATWS` o `sin ATWS`), el **procedimiento de emergencia** de 014, las **alertas térmicas** posteriores al disparo (contrastadas con las curvas reales del simulador) y, en los instantes fijos de 015, la **explicación** de qué sensores justifican el diagnóstico. La salida es **consultiva**: el operador valida y decide, y nada sustituye a la regla de ATWS ni a la lógica de protección.
+
+**Preparar y ejecutar** (necesita `modelos\etapa1`, `modelos\etapa2` y `modelos\estimador_termico` ya entrenados; si falta alguno el comando termina con código 1 y dice cómo obtenerlo):
+
+```powershell
+.venv\Scripts\evaluar-fase4.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L"
+```
+
+Opciones: `--modelos` (por defecto `modelos`), `--salida` (por defecto `resultados_evaluacion_fase4`), `--semilla` (42) y `--sin-shap` para explicar solo por oclusión. Códigos de salida: 0 correcto, 1 error de datos, de modelos o de fuga de datos, 3 falta PyTorch.
+
+Publica de forma atómica, en `resultados_evaluacion_fase4\` (no se versiona), ocho archivos: `linea_tiempo.csv` (una fila por corrida y segundo), `explicaciones.csv` y `explicaciones.json`, `resumen_familias.csv`, `alertas.csv`, `resumen.json`, `reporte.txt` y `tiempos.csv`. Con la misma semilla todo es idéntico salvo `tiempos.csv`, que depende de la máquina. Si un modelo se entrenó con una corrida de prueba, el comando se detiene con «FUGA DE DATOS» y no publica nada.
+
+**Resultados con los datos reales (13 corridas de prueba, 2026-12-14, ≈ 35 s):**
+
+| Meta | Resultado |
+|---|---|
+| Diagnóstico correcto en ≤ 10 s desde la falla (008) | **5 de 10 (50 %): no cumple** |
+| ATWS reconocido por la regla en ≤ 3 s desde la demanda (008) | 3 de 3: cumple |
+| Sin errores de confianza alta (005 y 009) | 13 de 13 corridas: cumple |
+
+Ningún segundo tuvo una familia equivocada con p ≥ 0,80, pero con mucha abstención: 439 de 885 segundos de las corridas NORM y 535 de 1 300 segundos LOCA posteriores a la falla quedaron como `INCIERTO`. La regla de ATWS reconoció 3 de 3 ATWS sin falsas alarmas.
+
+**Limitaciones (también las desfavorables):**
+
+- Hay solo **13 corridas de prueba**: las proporciones son orientativas, no estadísticas.
+- La **Etapa 2** nunca decide con confianza (765 segundos `UNCERTAIN`, 0 con rama correcta) y solo se ejecuta cuando la Etapa 1 diagnostica LOCA (535 segundos no se ejecutó); coincide con el reporte de 009.
+- **Ninguna corrida de prueba alcanza los límites térmicos** (DNBR < 1,3 y PCT > 1204 °C, propuestos y sin validar con la experta), ni con la estimación ni con las curvas reales: el contraste de alertas no tiene casos positivos y **no demuestra que las alertas funcionen**.
+- En 73 segundos de una corrida (R96) la regla dice «posible ATWS» y la Etapa 1 no diagnostica TRANS; se registra el **conflicto** sin resolverlo.
+- El procedimiento esperado por clase y la tabla de procedimientos son propuestas sin validar; en ATWS se espera FR-S.1 desde la falla, aunque la regla solo decide tras la demanda de disparo más su espera (38 segundos «distinto»).
+- La explicación **no es causal** y los sensores redundantes de los lazos A y B se reparten el aporte.
+
+Detalle, definiciones de cada meta y la comprobación manual: [specs/016-evaluacion-integrada-fase4/quickstart.md](specs/016-evaluacion-integrada-fase4/quickstart.md) y [ENTREGABLES-016.md](ENTREGABLES-016.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.

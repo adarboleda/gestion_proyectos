@@ -5,7 +5,7 @@ Se publican juntos, de forma atómica, en `--salida`. El aviso consultivo va en 
 | Archivo | Contenido |
 |---|---|
 | `linea_tiempo.csv` | Una fila por corrida de prueba y segundo (13 × 300 = 3 900 con los datos actuales). Columnas de [data-model.md](../data-model.md) «Registro de línea de tiempo» |
-| `explicaciones.csv` | Una fila por instante explicado × clase explicada × sensor principal: `corrida, clase_real, instante_s, etapa, diagnostico, firme, clase_explicada, metodo, motivo_metodo, rango, sensor, aporte, frase`; una fila con `rango = 0` si ningún sensor se destaca |
+| `explicaciones.csv` | Una fila por instante explicado × clase explicada × sensor principal: `corrida, clase_real, instante_s, etapa, diagnostico, firme, clase_explicada, metodo, motivo_metodo, rango, sensor, aporte, frase, aviso`; una fila con `rango = 0` si ningún sensor se destaca |
 | `explicaciones.json` | Las explicaciones completas (aportes de todos los sensores, valor base, probabilidad, frases) y el recuento por método |
 | `resumen_familias.csv` | Un grupo por fila: familia real × fase, con los indicadores de diagnóstico y de procedimiento |
 | `alertas.csv` | Una fila por corrida y tipo: aciertos, falsas alarmas y omisiones frente a las curvas reales |
