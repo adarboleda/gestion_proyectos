@@ -84,7 +84,7 @@ def test_los_valores_citados_en_las_explicaciones_coinciden_con_los_datos(ejecuc
             continue
         for p in r["principales"]:
             serie = corridas[r["corrida"]].serie[:, VARIABLES_ENTRADA.index(p["sensor"])]
-            assert p["valor_final"] == pytest.approx(float(serie[r["instante_s"]]), abs=1e-9)
+            assert p["valor_final"] == pytest.approx(float(serie[r["instante_s"]]), abs=1e-6)  # los archivos publican 6 decimales
             comprobados += 1
     assert comprobados > 0
 
