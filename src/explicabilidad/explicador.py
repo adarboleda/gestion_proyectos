@@ -1,0 +1,136 @@
+"""Explicación de los diagnósticos de la Etapa 1 y la Etapa 2: sensores, aportes y frases (015).
+
+`explicar_etapa1` y `explicar_etapa2` devuelven un diccionario con el diagnóstico, una explicación por
+clase explicada (la recomendada o, si el diagnóstico es incierto, las dos más probables) y los avisos
+consultivos. La explicación en el instante `t` usa solo filas hasta `t`.
+"""
+from typing import Dict, List, Optional
+
+import numpy as np
+
+from explicabilidad import atribucion
+from explicabilidad.catalogo import sensor
+from explicabilidad.config import (
+    APORTE_MIN,
+    AVISO,
+    AVISO_LIMITE,
+    K_LISTA,
+    METODOS,
+    SEMILLA,
+)
+from explicabilidad.frases import frase_sensor, frase_sin_destacado, nota_redundancia
+from explicabilidad.juego import Juego, juego_etapa1, juego_etapa2
+
+
+def _comprobar_metodo(metodo: str) -> None:
+    if metodo not in METODOS:
+        raise ValueError(f"El método {metodo!r} no existe; use uno de {', '.join(METODOS)}.")
+
+
+def _numero(valor: float, decimales: int = 2) -> str:
+    return f"{valor:.{decimales}f}".replace(".", ",")
+
+
+def _calcular(juego: Juego, metodo: str, semilla: int):
+    """Devuelve (aportes, método usado, motivo del cambio de método)."""
+    if metodo == "shap":
+        return atribucion.aportes_shap(juego, semilla=semilla), "shap", ""
+    if metodo == "oclusion":
+        return atribucion.aportes_oclusion(juego), "oclusion", ""
+    raise ValueError(f"El método {metodo!r} se resuelve en una versión posterior de la explicación.")
+
+
+def _clases_a_explicar(juego_base: Juego, firme: bool) -> List[str]:
+    if firme:
+        return [juego_base.clase]
+    orden = np.argsort(-juego_base.probabilidades, kind="stable")[:2]
+    return [juego_base.clases[i] for i in orden]
+
+
+def _principales(juego: Juego, aportes: np.ndarray, ventana_raw: np.ndarray, referencia, canal: bool,
+                 k: int) -> List[Dict]:
+    orden = atribucion.ordenar(aportes)
+    if canal:
+        elegidos = list(orden)
+    else:
+        elegidos = [j for j in orden[:k] if aportes[j] >= APORTE_MIN]
+    resultado = []
+    for j in elegidos:
+        variable = juego.jugadores[j]
+        valores = ventana_raw[:, j]
+        valor_normal = None if canal else float(referencia.valores[j])
+        frase = frase_sensor(variable, valores, float(aportes[j]), juego.clase, valor_normal, canal=canal)
+        resultado.append({
+            "sensor": variable, "aporte": float(aportes[j]), "unidad": sensor(variable).unidad,
+            "valor_inicial": float(valores[0]), "valor_final": float(valores[-1]), "frase": frase,
+        })
+    return resultado
+
+
+def _resumen(diagnostico: str, firme: bool, juego: Juego, principales: List[Dict], sin_destacado: bool,
+             umbral: float) -> str:
+    probabilidad = _numero(float(juego.probabilidades[juego.indice_clase]))
+    if firme:
+        partes = [f"Diagnóstico: {diagnostico} (probabilidad {probabilidad})."]
+    else:
+        partes = [f"No hay diagnóstico firme (ninguna clase alcanza {_numero(umbral)}); "
+                  f"se explica la clase {juego.clase} (probabilidad {probabilidad})."]
+    if sin_destacado:
+        partes.append(frase_sin_destacado(juego.clase))
+    else:
+        partes.append("Sensores que lo justifican: " + " ".join(p["frase"] for p in principales))
+        nota = nota_redundancia([p["sensor"] for p in principales])
+        if nota:
+            partes.append(nota)
+    partes.append(AVISO_LIMITE)
+    partes.append(AVISO)
+    return " ".join(partes)
+
+
+def _armar(etapa: str, clasificador, juego_fn, serie, referencia, metodo: str, k: int, semilla: int,
+           instante: Optional[int], canal: bool, ventana_raw_fn, incierto: str) -> Dict:
+    _comprobar_metodo(metodo)
+    juego_base = juego_fn(clasificador, serie, referencia, instante=instante)
+    clases = juego_base.clases
+    maxima = float(juego_base.probabilidades.max())
+    firme = maxima >= clasificador.umbral
+    diagnostico = clases[int(np.argmax(juego_base.probabilidades))] if firme else incierto
+    ventana_raw = ventana_raw_fn(serie, instante, juego_base.filas_reales)
+    explicaciones = []
+    for clase in _clases_a_explicar(juego_base, firme):
+        juego = juego_base if clase == juego_base.clase else juego_fn(
+            clasificador, serie, referencia, instante=instante, clase=clase)
+        aportes, usado, motivo = _calcular(juego, metodo, semilla)
+        principales = _principales(juego, aportes, ventana_raw, referencia, canal, k)
+        sin_destacado = not principales
+        explicaciones.append({
+            "clase_explicada": clase, "metodo": usado, "motivo_metodo": motivo,
+            "valor_base": juego.valor_base, "probabilidad": juego.probabilidad,
+            "aportes": {v: float(a) for v, a in zip(juego.jugadores, aportes)},
+            "principales": principales, "sin_destacado": sin_destacado,
+            "frase_resumen": _resumen(diagnostico, firme, juego, principales, sin_destacado, clasificador.umbral),
+        })
+    return {
+        "etapa": etapa, "instante_s": juego_base.instante, "ventana_s": juego_base.filas_reales,
+        "diagnostico": diagnostico, "firme": firme,
+        "probabilidades": {c: float(p) for c, p in zip(clases, juego_base.probabilidades)},
+        "explicaciones": explicaciones, "aviso": AVISO, "aviso_limite": AVISO_LIMITE,
+    }
+
+
+def _ventana_raw_etapa1(serie, instante, filas) -> np.ndarray:
+    arr = np.asarray(serie, dtype=np.float64)
+    if instante is not None:
+        arr = arr[: instante + 1]
+    return arr[-filas:]
+
+
+def explicar_etapa1(clasificador, serie, referencia, *, metodo: str = "auto", k: int = K_LISTA,
+                    semilla: int = SEMILLA, instante: Optional[int] = None) -> Dict:
+    """Explica el diagnóstico de la Etapa 1 con los sensores que lo justifican.
+
+    `serie`: (T, 26) sin escalar hasta el instante actual (o hasta `instante`). `referencia`: de
+    `referencia_etapa1`. Lanza `ValueError` si la serie es inválida o el método es desconocido.
+    """
+    return _armar("etapa1", clasificador, juego_etapa1, serie, referencia, metodo, k, semilla, instante,
+                  False, _ventana_raw_etapa1, "INCIERTO")
