@@ -19,9 +19,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Añadir a `pyproject.toml` el guion `evaluar-fase4 = "evaluacion_fase4.cli:main"` y 016 en la descripción, y `resultados_evaluacion_fase4/` al `.gitignore`; reinstalar en modo editable con los extras `modelo` y `explicabilidad`
-- [ ] T002 [P] Crear `src/evaluacion_fase4/__init__.py`, `src/evaluacion_fase4/__main__.py` (`sys.exit(main())`) y las carpetas `tests/evaluacion_fase4/unit/` y `tests/evaluacion_fase4/integration/`
-- [ ] T003 [P] Crear `src/evaluacion_fase4/config.py`: `SEMILLA = 42`, `UMBRAL = 0.80`, `TAU_MIN_S = 5`, `PRIMEROS_S = 30` (ventana de la meta de errores con confianza alta), `MODELOS_POR_DEFECTO = "modelos"`, `SALIDA_POR_DEFECTO = "resultados_evaluacion_fase4"`, `ARTEFACTOS` (los ocho de contracts/salidas.md), estados de ATWS (`sin demanda`, `en espera`, `posible ATWS`, `sin ATWS`), fases (`sin_falla`, `antes_falla`, `desde_falla`, `sin_referencia`), `AVISO` y `AVISO_LIMITE` importados de 015, y las metas importadas de `tiempo_deteccion.config` (`META_DIAGNOSTICO_S`, `META_ATWS_S`)
+- [X] T001 Añadir a `pyproject.toml` el guion `evaluar-fase4 = "evaluacion_fase4.cli:main"` y 016 en la descripción, y `resultados_evaluacion_fase4/` al `.gitignore`; reinstalar en modo editable con los extras `modelo` y `explicabilidad`
+- [X] T002 [P] Crear `src/evaluacion_fase4/__init__.py`, `src/evaluacion_fase4/__main__.py` (`sys.exit(main())`) y las carpetas `tests/evaluacion_fase4/unit/` y `tests/evaluacion_fase4/integration/`
+- [X] T003 [P] Crear `src/evaluacion_fase4/config.py`: `SEMILLA = 42`, `UMBRAL = 0.80`, `TAU_MIN_S = 5`, `PRIMEROS_S = 30` (ventana de la meta de errores con confianza alta), `MODELOS_POR_DEFECTO = "modelos"`, `SALIDA_POR_DEFECTO = "resultados_evaluacion_fase4"`, `ARTEFACTOS` (los ocho de contracts/salidas.md), estados de ATWS (`sin demanda`, `en espera`, `posible ATWS`, `sin ATWS`), fases (`sin_falla`, `antes_falla`, `desde_falla`, `sin_referencia`), `AVISO` y `AVISO_LIMITE` importados de 015, y las metas importadas de `tiempo_deteccion.config` (`META_DIAGNOSTICO_S`, `META_ATWS_S`)
 
 ---
 
