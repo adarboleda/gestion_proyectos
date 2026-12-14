@@ -97,8 +97,8 @@
 - [X] T028 [P] [US4] Crear `tests/explicabilidad/integration/test_explicabilidad_real.py`: omitida sin `IANUCLEAR_DATOS` o sin `modelos/etapa1` y `modelos/etapa2`; con datos reales, el 100 % de los diagnósticos de prueba tiene explicación (SC-001), la aditividad se cumple en cada una y los valores citados coinciden con los datos (SC-003)
 - [X] T029 [US4] Ejecutar las pruebas de T025–T028 y comprobar que **fallan** (T028 se omite sin datos)
 - [X] T030 [P] [US4] Crear `src/explicabilidad/evaluacion.py`: `instantes_prueba`, `evaluar_etapa1`, `evaluar_etapa2`, tablas de frecuencia, fidelidad, acuerdo y tiempos (research.md §7 y §8), con sorteos de azar por `default_rng(semilla + índice)`
-- [ ] T031 [P] [US4] Crear `src/explicabilidad/reporte.py`: `explicaciones.csv`, `resumen_sensores.csv`, `fidelidad.csv`, `acuerdo.csv`, `explicabilidad.json`, `reporte.txt` y `tiempos.csv` según contracts/salidas.md
-- [ ] T032 [US4] Crear `src/explicabilidad/cli.py` (y completar `__main__.py`): carga de modelos y datos, verificación de fuga, referencia, evaluación y publicación atómica con `preparacion_datos.salida.publicar`; códigos de salida de contracts/cli.md
+- [X] T031 [P] [US4] Crear `src/explicabilidad/reporte.py`: `explicaciones.csv`, `resumen_sensores.csv`, `fidelidad.csv`, `acuerdo.csv`, `explicabilidad.json`, `reporte.txt` y `tiempos.csv` según contracts/salidas.md
+- [X] T032 [US4] Crear `src/explicabilidad/cli.py` (y completar `__main__.py`): carga de modelos y datos, verificación de fuga, referencia, evaluación y publicación atómica con `preparacion_datos.salida.publicar`; códigos de salida de contracts/cli.md
 
 **Checkpoint**: las cuatro historias funcionan; el comando regenera las salidas.
 
