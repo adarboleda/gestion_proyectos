@@ -126,6 +126,55 @@ def corrida_norm(rid: str, semilla: int, nivel: float = 1.0, clase: str = "NORM"
     return corrida
 
 
+def corridas_integracion():
+    """Corridas NORM (entrenamiento y validación) y de prueba (NORM, LOCA, LOCAC, ATWS) de 300 filas."""
+    corridas = [corrida_norm(f"R{n}", n, nivel=0.0) for n in (31, 32, 33, 34, 61)]
+    inicios = {c.id: None for c in corridas}
+    for rid, clase, inicio in (("R63", "LOCA", 40.0), ("R64", "LOCAC", 50.0), ("R65", "ATWS", 60.0)):
+        corrida = corrida_norm(rid, int(rid[1:]), nivel=0.0, clase=clase)
+        generador = np.random.default_rng(int(rid[1:]))
+        corrida.serie = 0.2 * generador.standard_normal(corrida.serie.shape)
+        if clase in ("LOCA", "LOCAC"):
+            corrida.serie[:, IDX["P"]] += np.clip(np.arange(300) - inicio, 0, 30) * (-0.1)
+        corridas.append(corrida)
+        inicios[rid] = inicio
+    return corridas, inicios
+
+
+LISTAS_INTEGRACION = {"train": ["R31", "R32", "R33"], "val": ["R34"], "test": ["R61", "R63", "R64", "R65"]}
+
+
+def series_etapa2_integracion(corridas, inicios):
+    series = {}
+    for c in corridas:
+        if c.clase in ("LOCA", "LOCAC"):
+            s = 0.05 * np.random.default_rng(int(c.id[1:])).standard_normal((300, 2))
+            if c.clase == "LOCA":
+                s[:, 0] += np.clip(np.arange(300) - inicios[c.id], 0, 30) * 0.07
+            series[c.id] = s
+    return series
+
+
+def guardar_modelos(raiz, listas=None):
+    """Escribe `modelo.pt` y `modelo.json` de las dos etapas sintéticas en `raiz/etapa1` y `raiz/etapa2`."""
+    import json
+
+    import torch
+
+    listas = listas or LISTAS_INTEGRACION
+    rutas = []
+    for nombre, clasificador, configuracion in (
+        ("etapa1", clasificador_etapa1(), configuracion_etapa1(listas)),
+        ("etapa2", clasificador_etapa2(), configuracion_etapa2(listas)),
+    ):
+        carpeta = raiz / nombre
+        carpeta.mkdir(parents=True)
+        torch.save(clasificador.modelo.state_dict(), carpeta / "modelo.pt")
+        (carpeta / "modelo.json").write_text(json.dumps(configuracion), encoding="utf-8")
+        rutas.append(carpeta)
+    return rutas
+
+
 def shapley_exacto(juego) -> np.ndarray:
     """Valores de Shapley por enumeración de todas las coaliciones (solo para pocos jugadores)."""
     from math import factorial
