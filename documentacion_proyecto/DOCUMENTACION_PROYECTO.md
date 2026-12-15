@@ -158,6 +158,71 @@ La instrumentación de métricas está implementada mediante la extensión **`sp
   - `resumen-funcionalidades.csv`: métricas detalladas por cada funcionalidad (`000-proyecto` y `001`..`017`).
   - `resumen-proyecto.csv`: totales consolidados del proyecto.
 
+### 4.2 Métricas consolidadas del proyecto (`001`–`017`, corte `2026-12-15`)
+
+Todas las cifras provienen de los archivos oficiales generados por `recolectar.ps1`: [`metricas/salidas/resumen-funcionalidades.csv`](../metricas/salidas/resumen-funcionalidades.csv) y [`metricas/salidas/resumen-proyecto.csv`](../metricas/salidas/resumen-proyecto.csv).
+
+#### A. Desglose por funcionalidad (horas, puntos, código y modelos de IA)
+
+| Funcionalidad | H / FR / SC | Tareas (hechas/tot) | PTS (plan+agr) | Sesiones | Horas | PM | Commits | LOC código (agr / sobr / desp) | LOC pruebas (+) | Modelos de IA |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|
+| `000-proyecto` (transversal) | — | 0 / 0 | 0 | 0 | 0.00 | 0.0000 | 0 | 0 / 615 / 0 | 0 | — |
+| `001-preparacion-datos` | 3 / 13 / 8 | 39 / 39 | 103 (82+21) | 10 | 2.75 | 0.0181 | 16 | 629 / 591 / 38 | 1009 | `claude-sonnet-5-5` |
+| `002-preprocesamiento-pwr3l` | 3 / 16 / 8 | 38 / 38 | 99 (95+4) | 7 | 1.75 | 0.0115 | 28 | 1086 / 644 / 442 | 1611 | `claude-opus-5-5` |
+| `003-normalizacion-paso-muestreo` | 3 / 14 / 6 | 22 / 22 | 48 (48+0) | 6 | 1.50 | 0.0099 | 10 | 266 / 266 / 0 | 376 | `claude-opus-5-5:medium`; `gemini-4-argon:low` |
+| `004-division-sin-fuga` | 3 / 15 / 7 | 25 / 25 | 54 (54+0) | 7 | 1.75 | 0.0115 | 17 | 276 / 275 / 1 | 568 | `claude-opus-5-5` |
+| `005-clasificador-etapa1` | 3 / 15 / 7 | 35 / 35 | 108 (97+11) | 10 | 2.50 | 0.0164 | 27 | 864 / 864 / 0 | 702 | `claude-opus-5-5` |
+| `006-regla-atws` | 3 / 10 / 6 | 25 / 25 | 59 (55+4) | 6 | 1.75 | 0.0115 | 19 | 504 / 504 / 0 | 652 | `claude-opus-5-5` |
+| `007-hito1-resultados` | 2 / 9 / 4 | 16 / 16 | 37 (31+6) | 6 | 1.50 | 0.0099 | 15 | 386 / 384 / 2 | 405 | `claude-opus-5-5` |
+| `008-tiempo-desde-falla` | 3 / 15 / 7 | 31 / 31 | 86 (73+13) | 9 | 2.50 | 0.0164 | 22 | 857 / 842 / 15 | 835 | `claude-opus-5-5` |
+| `009-clasificador-etapa2` | 3 / 15 / 6 | 18 / 18 | 67 (67+0) | 6 | 1.50 | 0.0099 | 9 | 941 / 941 / 0 | 664 | `claude-opus-5-5:low` |
+| `010-documentacion-dataset` | 3 / 14 / 5 | 12 / 12 | 25 (25+0) | 6 | 1.50 | 0.0099 | 8 | 0 / 0 / 0 | 165 | `claude-opus-5-5:low` |
+| `011-evaluacion-diagnostico` | 4 / 14 / 5 | 12 / 12 | 43 (43+0) | 6 | 1.50 | 0.0099 | 7 | 665 / 665 / 0 | 376 | `claude-opus-5-5:low` |
+| `012-busqueda-tamano-fnn` | 3 / 14 / 6 | 31 / 31 | 88 (88+0) | 7 | 2.25 | 0.0148 | 24 | 2053 / 2051 / 2 | 1298 | `claude-opus-5-5` |
+| `012-fnn-selu-fisica` | 4 / 14 / 5 | 14 / 14 | 51 (51+0) | 6 | 1.50 | 0.0099 | 24 | 2053 / 2051 / 2 | 1298 | `gemini-4-neon:medium` |
+| `013-latencia-extremo-a-extremo` | 1 / 6 / 3 | 15 / 17 | 66 (66+0) | 0 | 0.00 | 0.0000 | 3 | 287 / 219 / 68 | 97 | *(sin sesiones registradas)* |
+| `014-mapeo-eop-alertas` | 2 / 5 / 2 | 7 / 11 | 39 (39+0) | 0 | 0.00 | 0.0000 | 1 | 206 / 206 / 0 | 89 | *(sin sesiones registradas)* |
+| `015-explicabilidad-shap` | 4 / 19 / 8 | 35 / 35 | 113 (113+0) | 6 | 2.00 | 0.0132 | 23 | 1282 / 1263 / 19 | 1329 | `claude-sonnet-5-5` |
+| `016-evaluacion-integrada-fase4` | 5 / 23 / 10 | 29 / 29 | 83 (83+0) | 6 | 1.75 | 0.0115 | 29 | 2215 / 2207 / 8 | 1814 | `claude-sonnet-5-5` |
+| `016-explicaciones-contrafacticas` | 4 / 14 / 5 | 14 / 14 | 48 (48+0) | 6 | 1.50 | 0.0099 | 29 | 2215 / 2207 / 8 | 1814 | `gemini-4-neon:high` |
+| `017-consola-operador-bilingue` | 4 / 14 / 5 | 14 / 14 | 49 (49+0) | 6 | 1.50 | 0.0099 | 7 | 1104 / 1104 / 0 | 469 | `gemini-4-neon:medium` |
+| **Total del proyecto** (`resumen-proyecto.csv`) | **60 / 259 / 113** | **432 / 438** | **1266 (1207+59)** | **116** | **31.00** | **0.2039** | **272** | **14236 / 13641 / 595** | **13461** | **7 variantes de modelos IA** |
+
+> **Notas metodológicas sobre la tabla**:
+> - Las horas corresponden al mínimo cuantificado por `speckit-metricas` (`0.25 h` por sesión cerrada) y no se registraron `tokens` ni `costo_usd`; como `costo_hora_humano` en `metricas/config.json` es `0`, el costo reportado figura en `0 USD`.
+> - `013-latencia-extremo-a-extremo` y `014-mapeo-eop-alertas` tienen `0` sesiones en `metricas/sesiones/`, por lo que figuran con `0.00 h`.
+> - Los pares `012-*` (`012-busqueda-tamano-fnn` y `012-fnn-selu-fisica`) y `016-*` (`016-evaluacion-integrada-fase4` y `016-explicaciones-contrafacticas`) comparten prefijo de commit (`(012)` y `(016)`) en el historial Git; `recolectar.ps1` atribuye sus métricas de Git a ambos directorios en la tabla individual, mientras que `resumen-proyecto.csv` consolida los totales reales del repositorio sin doble conteo de commits ni LOC globales.
+
+#### B. Horas por fase SDD (proyecto completo)
+
+| Fase | Horas registradas (`h`) | % sobre total (`31.00 h`) |
+|---|---:|---:|
+| `constitucion` | 0.50 | 1.6 % |
+| `especificar` | 4.25 | 13.7 % |
+| `aclarar` | 4.25 | 13.7 % |
+| `planificar` | 4.25 | 13.7 % |
+| `tareas` | 4.25 | 13.7 % |
+| `analizar` | 6.00 | 19.4 % |
+| `implementar` | 7.25 | 23.4 % |
+| `gestion` | 0.25 | 0.8 % |
+| **Total** *(incl. `0.25 h` retrabajo)* | **31.00** | **100.0 %** |
+
+#### C. Resumen total del proyecto (`resumen-proyecto.csv`, corte `2026-12-15`)
+
+| Medida | Valor |
+|---|---|
+| **Funcionalidades** | **19** (`001`–`017` con `012` y `016` desdoblados) |
+| **Historias / FR / SC / Escenarios** | **60 / 259 / 113 / 206** |
+| **Contratos generados** | **30** |
+| **Tareas** | **432 de 438 completadas** (`4` pendientes en `014`, `2` en `013`) |
+| **Puntos de tarea (PTS)** | **1266** (`1207` de plan + `59` agregados, `0` eliminados) |
+| **Código de producción** | **14 236** LOC agregadas; **13 641 sobreviven** en `HEAD` (`615` en `000-proyecto`) |
+| **Pruebas automatizadas** | **+13 461** LOC agregadas (`65` eliminadas) |
+| **Desperdicio de código** | **595** LOC (**4.18 %**): `64` por requisito, `26` por defecto, `76` sin clasificar, resto código desplazado/no fusionado |
+| **Esfuerzo y calendario** | **31.00 h** en **116 sesiones** (**0.2039 persona-mes**); **62 días** (`2026-10-14` a `2026-12-14`, `TDEV = 2.038 meses`) |
+| **Commits** | **272** |
+| **Modelos de IA usados** | `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-opus-5-5:medium`, `claude-opus-5-5:low`, `gemini-4-argon:low`, `gemini-4-neon:medium`, `gemini-4-neon:high` |
+
 ---
 
 ## 5. ¿Dónde está especificada la parte de estimación y qué hace?
@@ -189,6 +254,55 @@ El módulo de **estimación** toma las métricas históricas recolectadas por fu
    - $\text{Costo} = PM \cdot \text{horas\_por\_PM} \cdot \text{tarifa\_humano} + \text{costo\_IA\_por\_PM} \cdot PM$.
 4. **Estimación de nuevas funcionalidades (`estimar.ps1`)**:
    Aplica la ecuación de la medida solicitada y el producto de multiplicadores (`EM`) ingresados, reportando esfuerzo en PM y horas (con rango orientativo según MMRE), tiempo estimado `TDEV`, costo y el desglose de horas por cada fase SDD (`constitucion`, `especificar`, `aclarar`, `planificar`, `tareas`, `analizar`, `implementar`, `gestion`).
+
+### 5.3 Resultados de la calibración COCOMO II / SDD (corte `2026-12-15T07:49:47`)
+
+Resultados generados por `calibrar.ps1` en [`metricas/salidas/reporte-calibracion.md`](../metricas/salidas/reporte-calibracion.md) y [`metricas/salidas/modelo-estimacion.json`](../metricas/salidas/modelo-estimacion.json) sobre las **17 funcionalidades con sesiones registradas** de `IANuclear` (se excluyen `013` y `014` por no tener sesiones/horas registradas, y `010` en `ksloc` por tener `0` LOC de producción).
+
+#### A. Comparativa de ajuste de esfuerzo ($PM = A \cdot \text{Size}^E \cdot \prod EM_i$)
+
+| Medida | `n` | `A` | `E` | $R^2$ | `MMRE` | `PRED(25)` | `MMRE LOOCV` | Método |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `ksloc` | 16 | 0.0119 | 0.0158 | 0.0027 | 0.1680 | 0.8125 | 0.1911 | regresión |
+| `requisitos` | 17 | 0.007776 | 0.1550 | 0.0230 | 0.1642 | 0.8235 | 0.1830 | regresión |
+| `escenarios` | 17 | 0.009357 | 0.0955 | 0.0220 | 0.1621 | 0.8235 | 0.1858 | regresión |
+| `historias` | 17 | 0.014022 | -0.1491 | 0.0218 | 0.1682 | 0.7647 | 0.1967 | regresión |
+| **`tareas` (mejor)** | **17** | **0.003397** | **0.3999** | **0.6486** | **0.1008** | **0.9412** | **0.1145** | **regresión** |
+| `puntos_tarea` | 17 | 0.002460 | 0.3774 | 0.5863 | 0.1106 | 1.0000 | 0.1273 | regresión |
+| `puntos_tarea_plan` | 17 | 0.002840 | 0.3465 | 0.4621 | 0.1248 | 0.9412 | 0.1418 | regresión |
+
+- **Comparación frente a COCOMO II.2000 estándar sobre KSLOC**:
+  - COCOMO II.2000 estándar: **`MMRE = 274.1821`**, **`PRED(25) = 0`** (sobreestima masivamente porque no refleja el desarrollo asistido por IA).
+  - Modelo SDD calibrado con `tareas`: **`MMRE LOOCV = 0.1145`** (11.45 %), `PRED(25) = 0.9412`; con `puntos_tarea`: **`PRED(25) = 1.0000`** (100 % de las funcionalidades quedan dentro del ±25 % de error).
+
+#### B. Tiempo (`TDEV`), costo, distribución por fase y desperdicio
+
+| Parámetro del modelo calibrado | Resultado observado |
+|---|---|
+| **Ecuación de tiempo** (`n = 17`) | $TDEV = 71.8992 \cdot PM^{1.4365}$ (`R² = 0.0466`, `MMRE = 1.5401`, `PRED(25) = 0.0588`) |
+| **Fórmula de costo** | $\text{Costo} = PM \cdot 152\text{ h} \cdot \text{tarifa} + 0 \cdot PM\text{ (IA)}$ |
+| **Sobrecarga transversal** | `0` (`000-proyecto / funcionalidades`) |
+| **Desperdicio de código** | Total: `0.0338` · Por requisito: `0.0037` · Por defecto: `0.0019` |
+
+| Fase SDD | % de distribución en el modelo |
+|---|---:|
+| `constitucion` | 1.6 % |
+| `especificar` | 13.7 % |
+| `aclarar` | 13.7 % |
+| `planificar` | 13.7 % |
+| `tareas` | 13.7 % |
+| `analizar` | 19.4 % |
+| `implementar` | 23.4 % |
+| `gestion` | 0.8 % |
+
+#### C. Ejemplos de estimación con el modelo calibrado (`estimar.ps1`)
+
+| Ejecución de ejemplo | Esfuerzo estimado | Rango orientativo | Tiempo (`TDEV`) | Costo | Desglose por fase |
+|---|---|---|---:|---:|---|
+| `-Tamano 49 -Medida puntos_tarea` | `0.011 PM` (**`1.6 h`**) | `1.4 – 1.8 h` | `0.11 meses` | `0.00` | `esp/acl/pla/tar: 0.2 h` c/u · `ana: 0.3 h` · `imp: 0.4 h` |
+| `-Tamano 25 -Medida tareas` | `0.012 PM` (**`1.9 h`**) | `1.7 – 2.1 h` | `0.13 meses` | `0.00` | `esp/acl/pla/tar: 0.3 h` c/u · `ana: 0.4 h` · `imp: 0.4 h` |
+
+> **Nota sobre `metricas/factores-cocomo.csv`**: los 5 factores de escala (`PREC`, `FLEX`, `RESL`, `TEAM`, `PMAT`) y los 17 multiplicadores (`RELY..SCED`) de [`metricas/factores-cocomo.csv`](../metricas/factores-cocomo.csv) permanecen sin calificar, por lo que tanto la calibración como las estimaciones mostradas operan en condición nominal ($\prod EM = 1.000$).
 
 ---
 
