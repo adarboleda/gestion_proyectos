@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "preparacion-datos"
 version = "0.1.0"
-description = "Preparación sin fuga de los datos NPPAD (001) y PWR 3L (002-004), clasificador de Etapa 1 (005), regla determinista de ATWS (006), tiempo de detección desde la falla (008), clasificador de Etapa 2 (009), evaluación del diagnóstico (011), estimador térmico FNN-SELU con penalización física (012), búsqueda del tamaño de la red FNN-SELU (012), explicabilidad local con SHAP y respaldo por oclusión (015), informe del Hito 1 (007), explicaciones contrafácticas (016) y consola del operador bilingüe ES/EN (017)"
+description = "Preparación sin fuga de los datos NPPAD (001) y PWR 3L (002-004), clasificador de Etapa 1 (005), regla determinista de ATWS (006), tiempo de detección desde la falla (008), clasificador de Etapa 2 (009), evaluación del diagnóstico (011), estimador térmico FNN-SELU con penalización física (012), búsqueda del tamaño de la red FNN-SELU (012), explicabilidad local con SHAP y respaldo por oclusión (015), informe del Hito 1 (007), explicaciones contrafácticas (016), evaluación integrada de la Fase 4 (016) y consola del operador bilingüe ES/EN (017)"
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2",
@@ -32,6 +32,7 @@ medir-latencia = "latencia_extremo.cli:main"
 buscar-tamano-fnn = "busqueda_fnn.cli:main"
 informe-hito1 = "informe_hito1.cli:main"
 explicar-diagnostico = "explicabilidad.cli:main"
+evaluar-fase4 = "evaluacion_fase4.cli:main"
 explicar-contrafacticos = "contrafacticos.cli:main"
 construir-consola = "consola_operador.cli:main"
 
