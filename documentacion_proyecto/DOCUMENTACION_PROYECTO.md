@@ -144,7 +144,7 @@ La instrumentación de métricas está implementada mediante la extensión **`sp
   - `.specify/extensions/metricas/README.md`: guía completa de funcionamiento, convenciones de commits y cálculo de métricas.
   - `.specify/extensions/metricas/commands/*.md`: prompts de los comandos (`inicializar`, `sesion`, `cerrar`, `pausetask`, `resumetask`, `puntos`, `recolectar`, `calibrar`, `estimar`, `consolidar`, `exportar`).
 - **Configuración del proyecto**:
-  - `metricas/config.json`: define nombre (`IANuclear`), dominio, metodología (`SDD`), tamaño del equipo (`1`), `horas_por_persona_mes` (`152`), `costo_hora_humano` (`0`), `minutos_inactividad_pausa` (`30`), rutas excluidas (`specs/`, `docs/`, `metricas/`, `.specify/`, etc.), extensiones de código y patrón de archivos de prueba.
+  - `metricas/config.json`: define nombre (`IANuclear`), dominio, metodología (`SDD`), tamaño del equipo (`3` integrantes), `horas_por_persona_mes` (`152`), `costo_hora_humano` (`7` USD/h), `minutos_inactividad_pausa` (`30`), rutas excluidas (`specs/`, `docs/`, `metricas/`, `.specify/`, `MetricasAbner/`, `documentacion_proyecto/`, etc.), extensiones de código y patrón de archivos de prueba.
 - **Datos crudos capturados**:
   - `metricas/sesiones/*.csv`: un CSV por cada sesión de trabajo (fase SDD, usuario, horas humanas, herramienta, modelo de IA, nivel de razonamiento, commits `inicio..fin`, LOC de código/pruebas agregadas y eliminadas).
   - `specs/<NNN-funcionalidad>/puntos-tarea.csv`: clasificación por tarea (`tipo`, `complejidad`, `puntos`, `completada`, `origen`, `eliminada`) usada para calcular los **Puntos de Tarea SDD (PTS)**.
@@ -186,10 +186,10 @@ Todas las cifras provienen de los archivos oficiales generados por `recolectar.p
 | `016-evaluacion-integrada-fase4` | 5 / 23 / 10 | 29 / 29 | 83 (83+0) | 6 | 1.75 | 0.0115 | 29 | 2215 / 2207 / 8 | 1814 | `claude-sonnet-5-5` |
 | `016-explicaciones-contrafacticas` | 4 / 14 / 5 | 14 / 14 | 48 (48+0) | 6 | 1.50 | 0.0099 | 29 | 2215 / 2207 / 8 | 1814 | `gemini-4-neon:high` |
 | `017-consola-operador-bilingue` | 4 / 14 / 5 | 14 / 14 | 49 (49+0) | 6 | 1.50 | 0.0099 | 7 | 1104 / 1104 / 0 | 469 | `gemini-4-neon:medium` |
-| **Total del proyecto** (`resumen-proyecto.csv`) | **60 / 259 / 113** | **432 / 438** | **1266 (1207+59)** | **116** | **31.00** | **0.2039** | **272** | **14236 / 13641 / 595** | **13461** | **7 variantes de modelos IA** |
+| **Total del proyecto** (`resumen-proyecto.csv`) | **60 / 259 / 113** | **432 / 438** | **1266 (1207+59)** | **116** | **31.00** | **0.2039** | **274** | **14236 / 13641 / 595** | **13461** | **7 variantes de modelos IA** |
 
 > **Notas metodológicas sobre la tabla**:
-> - Las horas corresponden al mínimo cuantificado por `speckit-metricas` (`0.25 h` por sesión cerrada) y no se registraron `tokens` ni `costo_usd`; como `costo_hora_humano` en `metricas/config.json` es `0`, el costo reportado figura en `0 USD`.
+> - Las horas corresponden al mínimo cuantificado por `speckit-metricas` (`0.25 h` por sesión cerrada) y no se registraron `tokens` ni `costo_usd`; con `costo_hora_humano = 7 USD/h` en `metricas/config.json`, el costo humano acumulado es **`217.00 USD`** (`31.00 h × 7 USD/h`) y el costo de IA registrado es `0.00 USD`.
 > - `013-latencia-extremo-a-extremo` y `014-mapeo-eop-alertas` tienen `0` sesiones en `metricas/sesiones/`, por lo que figuran con `0.00 h`.
 > - Los pares `012-*` (`012-busqueda-tamano-fnn` y `012-fnn-selu-fisica`) y `016-*` (`016-evaluacion-integrada-fase4` y `016-explicaciones-contrafacticas`) comparten prefijo de commit (`(012)` y `(016)`) en el historial Git; `recolectar.ps1` atribuye sus métricas de Git a ambos directorios en la tabla individual, mientras que `resumen-proyecto.csv` consolida los totales reales del repositorio sin doble conteo de commits ni LOC globales.
 
@@ -219,9 +219,38 @@ Todas las cifras provienen de los archivos oficiales generados por `recolectar.p
 | **Código de producción** | **14 236** LOC agregadas; **13 641 sobreviven** en `HEAD` (`615` en `000-proyecto`) |
 | **Pruebas automatizadas** | **+13 461** LOC agregadas (`65` eliminadas) |
 | **Desperdicio de código** | **595** LOC (**4.18 %**): `64` por requisito, `26` por defecto, `76` sin clasificar, resto código desplazado/no fusionado |
-| **Esfuerzo y calendario** | **31.00 h** en **116 sesiones** (**0.2039 persona-mes**); **62 días** (`2026-10-14` a `2026-12-14`, `TDEV = 2.038 meses`) |
-| **Commits** | **272** |
+| **Esfuerzo y calendario** | **31.00 h** en **116 sesiones** (**0.2039 persona-mes**); **63 días** (`2026-10-14` a `2026-12-15`, `TDEV = 2.071 meses`) |
+| **Costo medido en herramienta** (`7 USD/h`) | **`217.00 USD` humano** + `0.00 USD` IA por token = **`217.00 USD`** |
+| **Equipo configurado** | **3** integrantes (`Abner Arboleda`, `cmbonifaz`, `cmacuna7`) |
+| **Commits** | **274** |
 | **Modelos de IA usados** | `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-opus-5-5:medium`, `claude-opus-5-5:low`, `gemini-4-argon:low`, `gemini-4-neon:medium`, `gemini-4-neon:high` |
+
+#### D. Costos de licencias de IA y estimación orientativa para `013` y `014` (fuera de `speckit-metricas`)
+
+Para preservar la integridad de `ENVIAR-P02.zip` sin inventar registros en `metricas/sesiones/`, las funcionalidades `013` y `014` mantienen `0` sesiones en los CSV oficiales; sin embargo, usando el modelo calibrado (`estimar.ps1`) y las suscripciones reales del equipo se proyectan los valores faltantes:
+
+1. **Estimación orientativa para `013` y `014` con el modelo calibrado (`estimar.ps1`)**:
+
+| Funcionalidad (sin sesiones) | Estimación por `tareas` (mejor modelo, `MMRE 0.1145`) | Estimación por `puntos_tarea` (`MMRE 0.1273`) |
+|---|---|---|
+| `013-latencia-extremo-a-extremo` (`17 tareas`, `66 PTS`) | `0.011 PM` · **`1.6 h`** (`1.4–1.8 h`) · `0.10 meses` · **`11.22 USD`** | `0.012 PM` · **`1.8 h`** (`1.6–2.0 h`) · `0.12 meses` · **`12.72 USD`** |
+| `014-mapeo-eop-alertas` (`11 tareas`, `39 PTS`) | `0.009 PM` · **`1.3 h`** (`1.2–1.5 h`) · `0.08 meses` · **`9.43 USD`** | `0.010 PM` · **`1.5 h`** (`1.3–1.7 h`) · `0.09 meses` · **`10.43 USD`** |
+| **Subtotal estimado `013 + 014`** | **`2.9 h` · `20.65 USD`** | **`3.3 h` · `23.15 USD`** |
+
+2. **Licencias de IA del equipo**:
+   - `2` licencias de **Claude** × `$20 USD/mes` = `$40.00 USD/mes`
+   - `1` licencia de **Antigravity** × `$10 USD/mes` = `$10.00 USD/mes`
+   - **Costo mensual de herramientas IA**: **`$50.00 USD/mes`** (`$100.00 USD` acumulados en `2` meses de desarrollo, `oct–dic 2026`).
+
+3. **Resumen financiero proyectado completo (medido + `013/014` + licencias IA)**:
+
+| Concepto | Base `tareas` (`estimar.ps1`) | Base `puntos_tarea` (`estimar.ps1`) |
+|---|---:|---:|
+| Horas registradas (`001`–`012`, `015`–`017`) | `31.00 h` (`$217.00 USD`) | `31.00 h` (`$217.00 USD`) |
+| Horas proyectadas (`013` y `014`) | `+2.90 h` (`$20.65 USD`) | `+3.30 h` (`$23.15 USD`) |
+| **Total esfuerzo humano proyectado** | **`33.90 h` (`$237.65 USD`)** | **`34.30 h` (`$240.15 USD`)** |
+| **Licencias IA (`2 × Claude $20` + `1 × Antigravity $10`, 2 meses)** | **`$100.00 USD`** | **`$100.00 USD`** |
+| **Costo total integral proyectado del proyecto** | **`$337.65 USD`** | **`$340.15 USD`** |
 
 ---
 
@@ -255,7 +284,7 @@ El módulo de **estimación** toma las métricas históricas recolectadas por fu
 4. **Estimación de nuevas funcionalidades (`estimar.ps1`)**:
    Aplica la ecuación de la medida solicitada y el producto de multiplicadores (`EM`) ingresados, reportando esfuerzo en PM y horas (con rango orientativo según MMRE), tiempo estimado `TDEV`, costo y el desglose de horas por cada fase SDD (`constitucion`, `especificar`, `aclarar`, `planificar`, `tareas`, `analizar`, `implementar`, `gestion`).
 
-### 5.3 Resultados de la calibración COCOMO II / SDD (corte `2026-12-15T07:49:47`)
+### 5.3 Resultados de la calibración COCOMO II / SDD (corte `2026-12-15T08:09:35`)
 
 Resultados generados por `calibrar.ps1` en [`metricas/salidas/reporte-calibracion.md`](../metricas/salidas/reporte-calibracion.md) y [`metricas/salidas/modelo-estimacion.json`](../metricas/salidas/modelo-estimacion.json) sobre las **17 funcionalidades con sesiones registradas** de `IANuclear` (se excluyen `013` y `014` por no tener sesiones/horas registradas, y `010` en `ksloc` por tener `0` LOC de producción).
 
@@ -299,8 +328,8 @@ Resultados generados por `calibrar.ps1` en [`metricas/salidas/reporte-calibracio
 
 | Ejecución de ejemplo | Esfuerzo estimado | Rango orientativo | Tiempo (`TDEV`) | Costo | Desglose por fase |
 |---|---|---|---:|---:|---|
-| `-Tamano 49 -Medida puntos_tarea` | `0.011 PM` (**`1.6 h`**) | `1.4 – 1.8 h` | `0.11 meses` | `0.00` | `esp/acl/pla/tar: 0.2 h` c/u · `ana: 0.3 h` · `imp: 0.4 h` |
-| `-Tamano 25 -Medida tareas` | `0.012 PM` (**`1.9 h`**) | `1.7 – 2.1 h` | `0.13 meses` | `0.00` | `esp/acl/pla/tar: 0.3 h` c/u · `ana: 0.4 h` · `imp: 0.4 h` |
+| `-Tamano 49 -Medida puntos_tarea` | `0.011 PM` (**`1.6 h`**) | `1.4 – 1.8 h` | `0.11 meses` | **`11.37 USD`** (`11.37 + 0.00 IA`) | `esp/acl/pla/tar: 0.2 h` c/u · `ana: 0.3 h` · `imp: 0.4 h` |
+| `-Tamano 25 -Medida tareas` | `0.012 PM` (**`1.9 h`**) | `1.7 – 2.1 h` | `0.13 meses` | **`13.09 USD`** (`13.09 + 0.00 IA`) | `esp/acl/pla/tar: 0.3 h` c/u · `ana: 0.4 h` · `imp: 0.4 h` |
 
 > **Nota sobre `metricas/factores-cocomo.csv`**: los 5 factores de escala (`PREC`, `FLEX`, `RESL`, `TEAM`, `PMAT`) y los 17 multiplicadores (`RELY..SCED`) de [`metricas/factores-cocomo.csv`](../metricas/factores-cocomo.csv) permanecen sin calificar, por lo que tanto la calibración como las estimaciones mostradas operan en condición nominal ($\prod EM = 1.000$).
 

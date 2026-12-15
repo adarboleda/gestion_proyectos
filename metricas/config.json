@@ -5,9 +5,9 @@
   "tipo_aplicacion": "pipeline de ciencia de datos (ML) con consolas HTML",
   "metodologia": "SDD",
   "herramienta_sdd": "GitHub Spec Kit 1.2.1.dev0",
-  "tamano_equipo": 1,
+  "tamano_equipo": 3,
   "moneda": "USD",
-  "costo_hora_humano": 0,
+  "costo_hora_humano": 7,
   "horas_por_persona_mes": 152,
   "max_horas_sesion_automatica": 4,
   "minutos_inactividad_pausa": 30,
@@ -21,7 +21,9 @@
     ".github/",
     ".claude/",
     "specs-referencia/",
-    "data_processed/"
+    "data_processed/",
+    "MetricasAbner/",
+    "documentacion_proyecto/"
   ],
   "archivos_excluidos": "(^|/)(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|poetry\\.lock|Cargo\\.lock)$",
   "extensiones_codigo": [
