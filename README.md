@@ -428,6 +428,24 @@ Detalle y resultados: [specs/015-explicabilidad-shap/quickstart.md](specs/015-ex
 
 ---
 
+## Explicaciones Contrafácticas (funcionalidad 016)
+
+Responde **qué variables físicas tendrían que cambiar** (y en qué magnitud, usando unidades reales del catálogo de sensores PWR 3L) para que el recomendador EOP de la Etapa 1 cambie el procedimiento recomendado (`E-1, ES-1.2`, `E-0`, `FR-S.1`, `NORM` o `INCIERTO`).
+
+- **Combinaciones de más de dos variables (`k = 1..max_variables`)**: además de probar variables individuales (`k=1`) y pares (`k=2`), busca progresivamente combinaciones de `k = 3, 4, 5, ...` (`--max-variables 5` por defecto, hasta `26`) ordenadas por sensibilidad hacia cada familia objetivo, priorizando cambios firmes de procedimiento y usando abstención (`INCIERTO`) como respaldo honesto.
+- **Cero fuga y causalidad estricta**: los perfiles objetivo `(30, 26)` por familia se calculan exclusivamente sobre las corridas de entrenamiento listadas en `modelo.json` (`verificar_modelo`), y las explicaciones en `t` usan solo datos `<= t`.
+- **Resultados con el dataset real PWR 3L**: sobre 23 instantes de prueba (`+10 s` y `+30 s` en eventos; `t = 60 s` en `NORM`), explorar combinaciones `k > 2` eleva la cobertura de **78,3 % (`k <= 2`) a 100,0 % (`k <= 5`)** (+21,7 %, 6 casos resueltos con `k = 3..5`) con mediana de **10,3 ms** por explicación.
+
+**Ejecutar**:
+
+```powershell
+.venv\Scripts\explicar-contrafacticos.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L" --etapa1 modelos\etapa1 --salida resultados_contrafacticos --max-variables 5
+```
+
+Detalle: [specs/016-explicaciones-contrafacticas/quickstart.md](specs/016-explicaciones-contrafacticas/quickstart.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.
