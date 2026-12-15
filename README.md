@@ -464,6 +464,24 @@ Detalle: [specs/016-explicaciones-contrafacticas/quickstart.md](specs/016-explic
 
 ---
 
+## Consola del Operador Bilingüe ES/EN (funcionalidad 017)
+
+Página HTML5 autosuficiente (`consola_operador.html` + `datos_consola.json`, sin dependencias externas ni servidor web) para reproducción paso a paso del transitorio (`t = 0..299 s`) con selector de idioma `ES / EN` (terminología nuclear técnica en inglés: *reactor trip*, *scram*, *setpoint*).
+
+- **Diagnóstico y procedimiento EOP**: combina Etapa 1 (`NORM`, `LOCA`, `TRANS`, `INCIERTO`), Etapa 2 opcional (`LOCA`, `LOCAC`, `UNCERTAIN`), regla ATWS (`scram` omitido tras disparo) y mapeo a procedimientos Westinghouse (`E-1, ES-1.2`, `E-0`, `FR-S.1`, `NORM`, `INCIERTO`).
+- **Márgenes térmicos y alertas**: curvas `DNBR(t)` y `PCT(t)` del estimador FNN-SELU frente al simulador, límites `1.3` / `1204 °C` y alertas post-disparo filtradas estrictamente a `t >= t_disparo`.
+- **Explicación dual sincronizada**: sensores más influyentes (`explicabilidad`) junto con la explicación contrafáctica (`contrafacticos`, variables físicas y magnitudes necesarias para cambiar el procedimiento).
+
+**Ejecutar**:
+
+```powershell
+.venv\Scripts\construir-consola.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L" --etapa1 modelos\etapa1 --etapa2 modelos\etapa2 --estimador modelos\estimador_termico --salida resultados_consola
+```
+
+Detalle: [specs/017-consola-operador-bilingue/quickstart.md](specs/017-consola-operador-bilingue/quickstart.md).
+
+---
+
 ## Consejos
 
 - **No te saltes pasos obligatorios**: cada comando usa lo que generó el anterior.
