@@ -8,6 +8,21 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q1: ¿La página de demostración debe requerir servidor web o funcionar de forma autosuficiente?  
+  → A1: Es una página HTML5 autosuficiente (`consola_operador.html`) sin servidor ni dependencias externas obligatorias, que funciona abriendo el archivo directamente en el navegador (`file://`) con sus datos precalculados incrustados en JSON, siguiendo `build_demo_pwr3l_fase4.py` de `IA-Nuclear`.
+- Q2: ¿Cómo se obtienen el diagnóstico, EOP, alertas, curvas DNBR/PCT y explicaciones sin alterar los módulos existentes?  
+  → A2: El constructor `datos.py` reutiliza en modo lectura las APIs públicas de `clasificador_etapa1` (Etapa 1), `clasificador_etapa2` (Etapa 2 opcional cuando Etapa 1 indica `LOCA`), `estimador_termico` (curvas DNBR y PCT), `mapeo_eop` (procedimientos EOP y alertas post-disparo), `explicabilidad` (sensores influyentes con respaldo automático por oclusión si SHAP no está instalado) y `contrafacticos` (contrafácticos de procedimiento hasta `k = 5`).
+- Q3: ¿Qué glosario técnico debe respetarse en la versión en inglés (`EN`)?  
+  → A3: Se respeta el glosario validado de `traduccion_en_fase5.py`: mantener *reactor trip* (no *shutdown*), *scram*, *setpoint* (no *threshold*) y nombres técnicos de sensores (`P`, `LVPZ`, `LVCR`, `PWNT`, `PWR`, `DNBR`, `PCT`) en ambas lenguas, incluyendo frases explicativas y descripciones EOP completas en español e inglés.
+- Q4: ¿Sobre qué corridas se construye la consola?  
+  → A4: Exclusivamente sobre las corridas de **prueba** (`corridas["test"]`) definidas en `modelo.json` de Etapa 1 (validadas con `verificar_modelo`), preservando cero fuga de información; todas las referencias de perfiles/medianas salen únicamente de `train`.
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Diagnóstico, procedimiento EOP y alertas sincronizadas paso a paso (Priority: P1)
