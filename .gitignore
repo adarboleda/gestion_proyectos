@@ -24,3 +24,6 @@ resultados_busqueda_fnn/
 resultados_explicabilidad/
 resultados_mapeo_eop/
 resultados_contrafacticos/
+
+# Informe del Hito 1 (regenerable con informe-hito1)
+/informe_hito1/
