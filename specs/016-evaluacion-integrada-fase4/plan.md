@@ -13,7 +13,7 @@ Un paquete nuevo, `evaluacion_fase4`, con el comando `evaluar-fase4`, orquesta l
 3. **Explicaciones** (`explicaciones.py`): en los instantes fijos de 015 (+10 s, +30 s, t = 60 s en NORM) calcula la explicación del diagnóstico del asistente con `explicar_etapa1` y `explicar_etapa2` de 015 (SHAP con respaldo por oclusión).
 4. **Resumen** (`resumen.py`): indicadores por familia real antes y después de la falla (correcto / abstención / error con confianza alta), coincidencia de procedimiento, regla de ATWS, contraste de alertas con las curvas reales, y las tres metas heredadas de 008 y 009 como cumplidas o no.
 5. **Salidas** (`reporte.py`, `cli.py`): ocho archivos publicados juntos de forma atómica con el aviso consultivo y las limitaciones.
-6. **Documentación**: sección del README y entregable `ENTREGABLES-016.md` con resultados, limitaciones y métricas de la iteración.
+6. **Documentación**: sección del README y entregable `ENTREGABLES-016-evaluacion-integrada-fase4.md` con resultados, limitaciones y métricas de la iteración.
 
 ## Technical Context
 
@@ -99,7 +99,7 @@ tests/evaluacion_fase4/
 
 pyproject.toml           # script evaluar-fase4 y descripción
 README.md                # sección «Evaluación integrada de la Fase 4 (funcionalidad 016)»
-ENTREGABLES-016.md       # entregable de la iteración
+ENTREGABLES-016-evaluacion-integrada-fase4.md       # entregable de la iteración
 ```
 
 **Structure Decision**: un paquete nuevo en `src/` que solo importa de los existentes; ninguno se modifica (`git diff --stat 015 -- src/` solo muestra `evaluacion_fase4/`). Las ayudas de prueba de 015 (`tests/explicabilidad/ayudas_explicabilidad.py`) se reutilizan para los clasificadores sintéticos.

@@ -104,4 +104,4 @@ Sin marcadores `NEEDS CLARIFICATION`. Cada decisión se tomó leyendo el código
 
 ## 16. Documentación
 
-- Sección del README «Evaluación integrada de la Fase 4 (funcionalidad 016)» y `ENTREGABLES-016.md` (formato de los entregables anteriores), con las cifras copiadas del reporte generado y las métricas de la iteración. El orden en el flujo es: ejecutar con los datos reales, leer el reporte y recién entonces escribir la documentación (FR-023).
+- Sección del README «Evaluación integrada de la Fase 4 (funcionalidad 016)» y `ENTREGABLES-016-evaluacion-integrada-fase4.md` (formato de los entregables anteriores), con las cifras copiadas del reporte generado y las métricas de la iteración. El orden en el flujo es: ejecutar con los datos reales, leer el reporte y recién entonces escribir la documentación (FR-023).

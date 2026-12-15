@@ -1,44 +1,35 @@
-# Decimosexta iteración SDD: `016-evaluacion-integrada-fase4`
+# Decimosexta iteración SDD: `016-explicaciones-contrafacticas`
 
-**Actividad**: «Evaluación integrada de la Fase 4 y documentación. Ejecutar el asistente sobre todo el conjunto de prueba, guardar las recomendaciones y explicaciones, y documentar resultados y limitaciones»  
-**Responsable**: Abner Arboleda  
-**Rama**: `016-evaluacion-integrada-fase4` (creada desde `015-explicabilidad-shap`) · **Fecha**: 2026-12-14 · **Pull request**: aún no abierto  
-**Herramienta**: GitHub Spec Kit + `speckit-metricas` (`claude-code` 2.1.341 / `claude-sonnet-5-5`) · **Constitución**: v2.0.0, sin cambios  
+**Actividad**: «Explicaciones contrafácticas»  
+**Rama**: `016-explicaciones-contrafacticas` (creada desde `main`) · **Fecha**: 2026-12-14  
+**Herramienta**: GitHub Spec Kit + `speckit-metricas` (`antigravity` / `gemini-4-neon`, razonamiento `high`) · **Constitución**: v2.0.0, sin cambios  
 
-> **Estado: iteración implementada y verificada; `/speckit-converge` no se ejecutó.**  
-> Se ejecutaron las fases `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` y los scripts de métricas `sesion`, `puntos` y `recolectar`. Las 29 tareas (`T001`–`T029`, 83 puntos de tarea) están completas. Suite global del repositorio: **738 pasadas, 0 fallos con `IANUCLEAR_DATOS`**, y **708 pasadas, 30 omitidas, 0 fallos sin él**.
+> **Estado: iteración completa y convergente (`converged`).**  
+> Se ejecutaron todas las fases de Spec Kit (`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`) y todos los comandos de métricas (`sesion`, `puntos`, `recolectar`, `calibrar`, `estimar`). Las 14 tareas (`T001`–`T014`, 48 puntos de tarea) y las 9 pruebas de `tests/contrafacticos/` están en verde (suite global del repositorio: **634 pasadas, 37 omitidas, 0 fallos**).
 
 ---
 
 ## 1. Qué pide la tarea y alcance
 
 > **Descripción**:  
-> Evaluación integrada de la Fase 4 y documentación. Ejecutar el asistente sobre todo el conjunto de prueba, guardar las recomendaciones y explicaciones, y documentar resultados y limitaciones.
+> Responder qué variables tendrían que cambiar para que el sistema recomiende otro procedimiento. Probar también combinaciones de más de dos variables.
 
-- **Dominio exclusivo**: reactor **PWR 3L** (Principio IV de la Constitución) y alcance limitado a LOCA/ATWS. No se modificó ninguno de los paquetes existentes de `src/`; solo se añadió `src/evaluacion_fase4/` (`git diff --stat 015-explicabilidad-shap -- src/` solo muestra ese paquete).
-- **Qué hace**: el comando `evaluar-fase4` recorre las **13 corridas de prueba** segundo a segundo (300 segundos por corrida, 3 900 filas) y reúne, con las piezas ya construidas, el diagnóstico de la Etapa 1 (005), la rama de la Etapa 2 (009) cuando la Etapa 1 diagnostica LOCA, la decisión causal de la regla de ATWS (006), el procedimiento de emergencia (014), las alertas térmicas posteriores al disparo con el estimador de 012 (contrastadas con las curvas reales) y la explicación de los sensores de 015.
-- **Qué entrega**: ocho archivos en `resultados_evaluacion_fase4/` (no se versiona): `linea_tiempo.csv`, `explicaciones.csv`, `explicaciones.json`, `resumen_familias.csv`, `alertas.csv`, `resumen.json`, `reporte.txt` y `tiempos.csv`; y la documentación de resultados y limitaciones en el [README](README.md) y en este entregable.
-- **Consultivo**: «Recomendación consultiva: el operador valida y decide; el sistema no actúa sobre la planta». La salida nunca sustituye la regla de ATWS ni al operador, y las explicaciones describen la decisión del modelo, no la causa física del evento. El aviso va en el reporte, en el JSON y en las filas del CSV.
+- **Orientación a procedimiento EOP**: evalúa la recomendación con umbral `0.80` del clasificador de Etapa 1 (`clasificador_etapa1`) y la mapea con `mapeo_eop.mapeo.procedimiento` (`NORM → []`, `LOCA → ["E-1", "ES-1.2"]`, `TRANS (sin ATWS) → ["E-0"]`, `TRANS (ATWS) → ["FR-S.1"]`, `INCIERTO → revisión humana`).
+- **Combinaciones de más de dos variables (`k = 1..max_variables`)**: busca progresivamente por cardinalidad creciente (`max_variables = 5` por defecto, configurable hasta `26`), superando el límite clásico `k <= 2` (`xai_counterfactual.py` de `IA-Nuclear`) y cuantificando la ganancia adicional lograda con `k >= 3`.
+- **Aislamiento estricto**: paquete propio en `src/contrafacticos/` y pruebas en `tests/contrafacticos/`, con **0 archivos modificados** en otros paquetes de `src/` (`git diff --stat main -- src/` vacío).
 
 ---
 
-## 2. Decisiones técnicas clave
+## 2. Algoritmo y garantías de seguridad
 
-Las cuatro primeras se fijaron en `/speckit-clarify` (sección `Clarifications` de [spec.md](specs/016-evaluacion-integrada-fase4/spec.md)):
-
-1. **Instantes**: la recomendación se guarda en **cada segundo** y la explicación solo en los instantes fijos de 015 (+10 s y +30 s desde el inicio del evento; `t = 60 s` en NORM), para que la salida sea manejable y comparable con 015.
-2. **ATWS causal**: la decisión de la regla es `sin demanda` antes de la señal de demanda, `en espera` hasta cumplirse la espera y `posible ATWS` o `sin ATWS` después. FR-S.1 no se recomienda antes de que la regla lo decida.
-3. **Metas**: se reutilizan las de 008 y 009 (`diagnostico_10s`, `atws_3s`, errores de confianza alta) medidas sobre la recomendación integrada, con una comprobación cruzada contra las funciones de 008 (`coincide_con_008`).
-4. **Alertas**: las alertas térmicas (límites propuestos DNBR < 1,3 y PCT > 1204 °C) se contrastan con las **curvas reales del simulador**, solo desde la demanda de disparo.
-
-Decisiones de diseño:
-
-5. **Diagnóstico por segundo**: la familia con p ≥ 0,80 o `INCIERTO`; los segundos 0 a 4 son `SIN_DIAGNOSTICO` (no hay ventana completa). La Etapa 2 solo se ejecuta si el diagnóstico es LOCA; en otro caso queda `NO_APLICA`.
-6. **Conflicto regla–Etapa 1**: si la regla dice «posible ATWS» y la Etapa 1 no diagnostica TRANS, se registra el conflicto y **no se resuelve**; la tabla de procedimientos de 014 se mantiene fija.
-7. **Procedimiento esperado**: se calcula con la tabla de 014 a partir de la familia real desde la falla (antes de la falla y en NORM, ninguno). Se compara con el recomendado como `coincide`, `ninguno` (no se recomendó o `INCIERTO`) o `distinto`.
-8. **Sin fuga de datos**: los tres modelos guardados se verifican contra el reparto; si una corrida de prueba figura en entrenamiento o validación, el comando se detiene con «FUGA DE DATOS» y no publica nada. La regla de ATWS se calibra en el proceso solo con entrenamiento y la recomendación en `t` no usa filas posteriores.
-9. **Falla segura y publicación atómica**: si falta un modelo (por ejemplo `modelos/estimador_termico`), código 1 con el comando para obtenerlo y sin crear la carpeta de salida; los ocho archivos se publican juntos o ninguno (`preparacion_datos.salida.publicar`), con 6 decimales y orden determinista.
-10. **Respaldo**: `--sin-shap` explica todo por oclusión y lo declara.
+1. **Perfiles sin fuga (`perfiles.py`)**: calcula el perfil medio `(30, 26)` de cada familia (`NORM`, `LOCA`, `TRANS`) exclusivamente con las corridas listadas en `corridas["train"]` de `modelo.json`, validando ausencia de fuga con `explicabilidad.referencia.verificar_modelo`.
+2. **Causalidad estricta y verificación (`motor.py`)**:
+   - Recorta la serie en `[:instante + 1]` para usar exclusivamente información pasada y presente.
+   - Ordena las 26 variables por sensibilidad individual (`alpha = 1.0`) hacia cada familia objetivo cuyo procedimiento EOP difiera del actual.
+   - Evalúa por cardinalidad creciente `k = 1..max_variables`: para `k = 1` las 26 variables; para `k = 2..top_candidatas_combo` (`6`) todas las combinaciones (`C(6,2)=15`, `C(6,3)=20`, `C(6,4)=15`, `C(6,5)=6`) sobre lotes vectorizados de `alpha = 0.1..1.0` en PyTorch; y para `k > 6` prefijos ordenados `top-k`.
+   - Prioriza cambios firmes a otro procedimiento (`tipo_cambio = "cambio_procedimiento"`), usando la abstención (`INCIERTO`, `tipo_cambio = "abstencion"`) solo como respaldo honesto cuando ninguna combinación hasta `k máx` alcanza confianza $\ge 0.80$ en otra clase.
+   - Verifica explícitamente cada solución re-evaluando la ventana perturbada y traduce los deltas a unidades físicas del catálogo (`explicabilidad.catalogo.sensor`).
+   - Cuando `atws=True` (regla determinista 006 → `FR-S.1`), añade la aclaración explícita de que el contrafactual neural no reemplaza la regla determinista de ATWS.
 
 ---
 
@@ -46,89 +37,55 @@ Decisiones de diseño:
 
 | # | Fase | Comando Spec Kit | Entregables |
 |---|---|---|---|
-| 1 | Especificar | `/speckit-specify` | [spec.md](specs/016-evaluacion-integrada-fase4/spec.md) (23 requisitos funcionales, 10 criterios de éxito, 5 historias), [requirements.md](specs/016-evaluacion-integrada-fase4/checklists/requirements.md) |
-| 2 | Aclarar | `/speckit-clarify` | Sección `Clarifications` en `spec.md` (4 decisiones, ver §2) |
-| 3 | Planificar | `/speckit-plan` | [plan.md](specs/016-evaluacion-integrada-fase4/plan.md), [research.md](specs/016-evaluacion-integrada-fase4/research.md), [data-model.md](specs/016-evaluacion-integrada-fase4/data-model.md), [contracts/](specs/016-evaluacion-integrada-fase4/contracts/), [quickstart.md](specs/016-evaluacion-integrada-fase4/quickstart.md) |
-| 4 | Tareas y Puntos | `/speckit-tasks` + `puntos.ps1` | [tasks.md](specs/016-evaluacion-integrada-fase4/tasks.md) (`T001`–`T029`), [puntos-tarea.csv](specs/016-evaluacion-integrada-fase4/puntos-tarea.csv) (**83 PTS**) |
-| 5 | Analizar | `/speckit-analyze` | Informe en la conversación (sin archivo); se aplicaron las **correcciones C1–C7** propuestas, tras confirmarlas con el responsable |
-| 6 | Implementar | `/speckit-implement` | `src/evaluacion_fase4/`, `tests/evaluacion_fase4/`, comando `evaluar-fase4`, README y este entregable |
-| 7 | Convergencia | `/speckit-converge` | **No ejecutada** |
+| 1 | Especificar | `/speckit-specify` | [spec.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/spec.md), [requirements.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/checklists/requirements.md) (16/16 PASS) |
+| 2 | Aclarar | `/speckit-clarify` | Sección `Clarifications` en `spec.md` (4 aclaraciones técnicas) |
+| 3 | Planificar | `/speckit-plan` | [plan.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/plan.md), [research.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/research.md), [data-model.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/data-model.md), [cli.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/contracts/cli.md), [salidas.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/contracts/salidas.md), [quickstart.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/quickstart.md) |
+| 4 | Tareas y Puntos | `/speckit-tasks` + `puntos.ps1` | [tasks.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/tasks.md) (`T001`–`T014`), [puntos-tarea.csv](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/puntos-tarea.csv) (**48 PTS**) |
+| 5 | Analizar | `/speckit-analyze` | [analisis-inicial.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/analisis-inicial.md) (100 % cobertura, 0 brechas) |
+| 6 | Implementar | `/speckit-implement` | `src/contrafacticos/`, `tests/contrafacticos/`, script `explicar-contrafacticos` |
+| 7 | Convergencia | `/speckit-converge` | [auditoria.md](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/specs/016-explicaciones-contrafacticas/auditoria.md) (**`converged`**, 14/14 tareas completadas) |
 
 ---
 
 ## 4. Qué se construyó
 
-### Paquete `src/evaluacion_fase4/` (1 265 líneas)
-- [`config.py`](src/evaluacion_fase4/config.py): constantes (semilla, los ocho artefactos, estados de ATWS, fases, columnas de la línea de tiempo) y avisos importados de 015.
-- [`componentes.py`](src/evaluacion_fase4/componentes.py): carga los tres modelos y el estimador, verifica que no haya fuga y calibra la regla de ATWS solo con entrenamiento.
-- [`linea_tiempo.py`](src/evaluacion_fase4/linea_tiempo.py): una fila por corrida y segundo con el diagnóstico, la rama, la decisión de ATWS, el procedimiento (esperado y recomendado), las alertas estimadas y reales y el aviso.
-- [`explicaciones.py`](src/evaluacion_fase4/explicaciones.py): explicaciones en los instantes fijos, con SHAP o por oclusión, y su coincidencia con la línea de tiempo.
-- [`resumen.py`](src/evaluacion_fase4/resumen.py): indicadores por familia real y fase, metas heredadas, regla de ATWS, Etapa 2, alertas y limitaciones.
-- [`reporte.py`](src/evaluacion_fase4/reporte.py): los ocho archivos de salida.
-- [`cli.py`](src/evaluacion_fase4/cli.py), [`__init__.py`](src/evaluacion_fase4/__init__.py) y [`__main__.py`](src/evaluacion_fase4/__main__.py): comando `evaluar-fase4` con opciones `--origen`, `--modelos`, `--salida`, `--semilla` y `--sin-shap` y códigos de salida `0`, `1` y `3`.
+### Paquete `src/contrafacticos/`
+- [`config.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/config.py): constantes (`max_variables=5`, `alpha_step=0.10`, `top_candidatas_combo=6`, instantes de prueba y avisos consultivos).
+- [`perfiles.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/perfiles.py): `PerfilesClase` y `construir_perfiles(...)` exclusivamente desde `train` con verificación de no fuga.
+- [`motor.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/motor.py): `MotorContrafactico` con ranking de sensibilidad, combinaciones progresivas `k = 1..max_variables`, deltas físicos en unidades del catálogo y verificación explícita.
+- [`evaluacion.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/evaluacion.py): `evaluar_prueba(...)` sobre instantes fijos de `test`, comparando `k <= 2` vs `k <= max_variables` y midiendo latencias.
+- [`reporte.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/reporte.py): serialización de `contrafacticos.json`, `contrafacticos.txt` y `contrafacticos.csv`.
+- [`cli.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/cli.py), [`__init__.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/__init__.py) y [`__main__.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/src/contrafacticos/__main__.py): comando `explicar-contrafacticos` con publicación atómica y códigos de salida `0`, `1` y `3`.
 
-### Pruebas y configuración (81 pruebas en `tests/evaluacion_fase4/`)
-- Unitarias: [componentes y fuga](tests/evaluacion_fase4/unit/test_fase4_componentes.py), [línea de tiempo](tests/evaluacion_fase4/unit/test_fase4_linea_tiempo.py), [explicaciones](tests/evaluacion_fase4/unit/test_fase4_explicaciones.py), [resumen](tests/evaluacion_fase4/unit/test_fase4_resumen.py) y [reporte](tests/evaluacion_fase4/unit/test_fase4_reporte.py).
-- Integración: [comando con modelos sintéticos](tests/evaluacion_fase4/integration/test_fase4_cli.py) y [con datos reales](tests/evaluacion_fase4/integration/test_fase4_real.py) (7 pruebas, se omiten sin `IANUCLEAR_DATOS`).
-- [`pyproject.toml`](pyproject.toml) (script `evaluar-fase4`), [`.gitignore`](.gitignore) y [`README.md`](README.md) (nueva sección de la funcionalidad 016).
-
-### Defectos encontrados y corregidos (los que reescribieron código llevan `Causa: defecto`)
-- **Columnas pegadas en el reporte**: «Abstenc.Error» y «Proc. okProc. ning.» salían unidas; se ensancharon las columnas y se añadió una prueba.
-- **Tolerancia de las pruebas con datos reales**: los archivos publican 6 decimales y la prueba comparaba con `1e-9` (68,699997 frente a 68,69999694…); se pasó a `1e-6`.
-- **Alertas sin casos positivos**: con los datos reales ninguna corrida alcanza los límites térmicos; el reporte no lo decía. Ahora lo declara como limitación y publica el mínimo de DNBR y el máximo de PCT desde la demanda.
-- **Prueba propia errónea**: una prueba esperaba la meta de errores de confianza alta cumplida con un clasificador constante en NORM; la definición documentada cuenta ese caso como error, se corrigió la prueba.
+### Pruebas y Configuración
+- [`tests/contrafacticos/conftest.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/conftest.py)
+- [`tests/contrafacticos/test_perfiles.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/test_perfiles.py) (2 pruebas)
+- [`tests/contrafacticos/test_motor_contrafactico.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/test_motor_contrafactico.py) (3 pruebas, incluyendo verificación exacta de `k = 3 > 2` variables)
+- [`tests/contrafacticos/test_contrafacticos_evaluacion.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/test_contrafacticos_evaluacion.py) (1 prueba)
+- [`tests/contrafacticos/test_contrafacticos_cli.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/test_contrafacticos_cli.py) (2 pruebas)
+- [`tests/contrafacticos/test_contrafacticos_real.py`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/tests/contrafacticos/test_contrafacticos_real.py) (1 prueba de integración con PWR 3L real)
+- [`pyproject.toml`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/pyproject.toml), [`.gitignore`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/.gitignore) y [`README.md`](file:///C:/Users/Administrador/Desktop/gestion/gestion_proyectos/README.md)
 
 ---
 
 ## 5. Resultados con el dataset real (`PWR 3L`)
 
-Ejecución del 2026-12-14 con los modelos `etapa1`, `etapa2` y `estimador_termico`, semilla `42`, **13 corridas de prueba** (3 NORM, 5 LOCA o LOCAC y 5 transitorios con disparo, TRIP_OK o ATWS), `shap 0.54.1`: **27,2 s** medidos por el comando (≈ 35 s de reloj de pared). `modelos/estimador_termico` hubo que entrenarlo con `entrenar-estimador-termico` (012) porque no estaba guardado.
+Ejecución de `.venv\Scripts\explicar-contrafacticos.exe --origen "C:\Users\Administrador\Desktop\Nuecleare\IA-Nuclear\PWR 3L" --etapa1 modelos\etapa1 --salida resultados_contrafacticos --max-variables 5`:
 
-**Reproducibilidad**: dos ejecuciones seguidas con la misma semilla dieron archivos **idénticos**, salvo `tiempos.csv`.
+| Métrica | Resultado |
+|---|---|
+| Instantes evaluados en prueba | **23** (`10` eventos × 2 instantes `+10 s`, `+30 s` + `3` `NORM` en `t = 60 s`) |
+| Contrafácticos encontrados (total) | **23 / 23 (100,0 %)** — `22` cambios firmes de procedimiento + `1` paso a abstención |
+| Cobertura con hasta 2 variables (`k <= 2`) | **78,3 %** (`18/23`, `17` cambios firmes) |
+| Cobertura con más de 2 variables (`k <= 5`) | **100,0 %** (`23/23`, `22` cambios firmes) |
+| Ganancia por probar `k > 2` variables | **+21,7 %** (`5` casos sin solución en `k <= 2` resueltos solo con `k >= 3`) |
+| Distribución por cardinalidad `k` | `k=1`: 15 · `k=2`: 2 · `k=3`: 4 · `k=4`: 1 · `k=5`: 1 |
+| Latencia por explicación (ms) | mediana **10,3 ms** · p95 **25,6 ms** · máx **31,5 ms** |
 
-### 5.1 Qué recomienda el asistente frente a la clase real (segundos con diagnóstico, τ ≥ 5)
-
-| Familia real | Fase | Corridas | Segundos | Correcto | Abstención | Error con p ≥ 0,80 | Procedimiento coincide | Procedimiento distinto |
-|---|---|---|---|---|---|---|---|---|
-| LOCA | antes de la falla | 5 | 175 | 0 | 175 | 0 | 0 | 0 |
-| LOCA | desde la falla | 5 | 1 300 | 765 | 535 | 0 | 765 | 0 |
-| NORM | sin falla | 3 | 885 | 446 | 439 | 0 | 446 | 0 |
-| TRANS | antes de la falla | 5 | 132 | 0 | 132 | 0 | 0 | 0 |
-| TRANS | desde la falla | 5 | 1 343 | 1 263 | 80 | 0 | 1 225 | 38 |
-
-### 5.2 Metas heredadas de 008 y 009
-
-| Meta | Resultado | Estado |
-|---|---|---|
-| Diagnóstico correcto en ≤ 10 s desde la falla (008) | 5 de 10 (50 %) | **no cumple** |
-| ATWS reconocido por la regla en ≤ 3 s desde la demanda (008) | 3 de 3 (100 %) | cumple |
-| Sin errores de confianza alta (005 y 009) | 13 de 13 corridas | cumple |
-
-Las dos primeras coinciden con las funciones de 008 sobre las mismas probabilidades (`coincide_con_008`, comprobado también por una prueba de integración).
-
-### 5.3 Regla de ATWS, Etapa 2 y alertas térmicas
-
-- **Regla de ATWS**: 3 de 3 ATWS reconocidos y 0 falsas alarmas en las otras 10 corridas. **73 segundos de conflicto** regla–Etapa 1, todos en R96.
-- **Etapa 2** (1 300 segundos de LOCA o LOCAC posteriores a la falla): 765 `UNCERTAIN`, 535 sin ejecutar y 0 con rama correcta o equivocada.
-- **Alertas térmicas**: 9 de 13 corridas tienen demanda de disparo, pero **ninguna alcanza los límites**, ni con la estimación ni con las curvas reales (desde la demanda: DNBR real mínimo 1,733 y estimado 1,426; PCT real máximo 552,4 °C y estimado 548,2 °C). Aciertos, falsas alarmas y omisiones valen 0.
-
-### 5.4 Explicaciones
-
-23 instantes explicados en la Etapa 1 (15 con diagnóstico firme y 8 `INCIERTO`) y 2 en la Etapa 2 (`UNCERTAIN`); **35 explicaciones con SHAP y 0 por oclusión**, con los 23 instantes esperados dentro de las 300 filas. Los sensores más citados son `WCHG`, `WFWA` y `WFWB` en LOCA y `WRCA`, `WSTA` y `NSGA` en TRANS.
-
-### 5.5 Comprobación manual (SC-005)
-
-Con un script aparte, sin usar el código de `evaluacion_fase4`: (a) los cinco grupos de `resumen_familias.csv` se recontaron desde `linea_tiempo.csv` y coinciden; (b) se revisó una corrida de cada clase (R33 NORM, R44 LOCA, R29 ATWS, R103 TRIP_OK) y los diagnósticos, procedimientos y decisiones de ATWS cuadran con el resumen; (c) los 28 valores de sensores citados en las frases de R19, R29, R33, R44 y R103 coinciden con los datos de la corrida. Detalle en [quickstart.md](specs/016-evaluacion-integrada-fase4/quickstart.md).
-
-### 5.6 Lo que no sale bien (se reporta igual)
-
-- **La meta de diagnóstico en 10 s no se cumple** (5 de 10): la mitad de las corridas de evento con falla conocida no se confirman (≥ 0,80 en τ − 1 y τ) en 10 s desde la falla. Es un resultado de los modelos de 005 y 008, no de esta funcionalidad.
-- **Mucha abstención**: 439 de 885 segundos de las corridas NORM y 535 de 1 300 segundos LOCA posteriores a la falla quedaron `INCIERTO`; en NORM la probabilidad se queda cerca de 0,79. Se evita el error de confianza alta a costa de no recomendar.
-- **La Etapa 2 nunca decide con confianza** (765 segundos `UNCERTAIN`), coherente con el reporte de 009.
-- **Las alertas térmicas no se pudieron contrastar**: ninguna corrida de prueba alcanza los límites propuestos, así que el contraste no tiene casos positivos y **no demuestra que las alertas funcionen**; además los límites siguen sin validar con la experta.
-- **38 segundos con procedimiento «distinto»** en TRANS: se espera FR-S.1 desde la falla en las corridas ATWS, pero la regla solo decide tras la demanda de disparo más su espera; es una limitación de la comparación, no un error de la regla.
-- **Conflicto regla–Etapa 1** (73 segundos en R96): se registra sin resolverlo.
-- **Pocas corridas de prueba (13)**: las proporciones son orientativas, no estadísticas. Y la explicación **no es causal**.
+**Ejemplos de salidas con `k >= 3` variables obtenidas en PWR 3L real**:
+- **`R103` (`TRIP_OK`, `t=60 s`, `k=3`, `α=100%`)**: si `LVPZ` bajara `50,5 %` (`60,3 → 9,8 %`), `P` bajara `79,6 bar` (`156,7 → 77,0 bar`) y `TRB` subiera `37,5 °C` (`50,0 → 87,5 °C`), cambiaría de `TRANS [E-0]` a `LOCA [E-1, ES-1.2]`.
+- **`R29` (`ATWS`, `t=33 s`, `k=4`, `α=100%`)**: si `LVPZ` bajara `54,7 %`, `TBLD` bajara `84,7 %`, `WSTB` bajara `2937 t/h` y `WHPI` subiera `72,3 t/h`, cambiaría de `TRANS [FR-S.1]` a `LOCA [E-1, ES-1.2]` (con nota explícita de que la regla determinista ATWS opera en paralelo).
+- **`R95` (`ATWS`, `t=60 s`, `k=5`, `α=90%`)**: si cambiaran conjuntamente `LVPZ`, `P`, `TRB`, `WSTB` y `WHPI`, cambiaría de `TRANS [FR-S.1]` a `LOCA [E-1, ES-1.2]`.
 
 ---
 
@@ -136,34 +93,25 @@ Con un script aparte, sin usar el código de `evaluacion_fase4`: (a) los cinco g
 
 ### 6.1 Sesiones de trabajo
 
-| Sesión | Fase | Duración | Modelo | Código | Pruebas |
+| Sesión | Fase | Duración | Commits | Código | Pruebas |
 |---|---|---|---|---|---|
-| `20261214-1634-especificar-e2d6.csv` | `especificar` | 0,25 h | `claude-sonnet-5-5` | +0 / −0 | +0 / −0 |
-| `20261214-1641-aclarar-7507.csv` | `aclarar` | 0,25 h | `claude-sonnet-5-5` | +0 / −0 | +0 / −0 |
-| `20261214-1653-planificar-2dc4.csv` | `planificar` | 0,25 h | `claude-sonnet-5-5` | +0 / −0 | +0 / −0 |
-| `20261214-1657-tareas-ac79.csv` | `tareas` | 0,25 h | `claude-sonnet-5-5` | +0 / −0 | +0 / −0 |
-| `20261214-1659-analizar-8b4f.csv` | `analizar` | 0,25 h | `claude-sonnet-5-5` | +0 / −0 | +0 / −0 |
-| `20261214-1702-implementar-ed1e.csv` | `implementar` | 0,5 h | `claude-sonnet-5-5` | +1273 / −8 | +1309 / −4 |
+| `20261214-1848-especificar-9074.csv` | `especificar` | 0,25 h | 1 | +0 / −0 | +0 / −0 |
+| `20261214-1848-aclarar-ace6.csv` | `aclarar` | 0,25 h | 1 | +0 / −0 | +0 / −0 |
+| `20261214-1849-planificar-90b2.csv` | `planificar` | 0,25 h | 1 | +0 / −0 | +0 / −0 |
+| `20261214-1850-tareas-396e.csv` | `tareas` | 0,25 h | 1 | +0 / −0 | +0 / −0 |
+| `20261214-1852-analizar-8b12.csv` | `analizar` | 0,25 h | 1 | +0 / −0 | +0 / −0 |
+| `20261214-1852-implementar-18db.csv` | `implementar` | 0,25 h | 1 | +942 / −0 | +505 / −0 |
 
-Las sesiones de las cinco primeras fases se abrieron automáticamente con el valor por defecto de `0,25 h`; **no son cronometradas**. La de `implementar` es el cálculo automático entre las 17:02 y las 17:33. Es probable que el tiempo real de la iteración sea distinto de las **1,75 h** registradas.
-
-### 6.2 Consolidado (`puntos.ps1`, `recolectar.ps1`, `estimar.ps1`)
-
-- **Puntos de tarea (`016-evaluacion-integrada-fase4`)**: **83 PTS** (29 tareas completadas), sin tareas agregadas ni eliminadas tras el plan y sin tareas clasificadas por heurística (todas por agente).
-- **Líneas entregadas**: +1273 de código de producción (+1309 de pruebas); 1265 sobrevivientes.
-- **Desperdicio**: **8 líneas eliminadas**, todas por defecto (correcciones del reporte), es decir una tasa de 0,63 %.
-- **Commits**: 16 en la sesión de implementación contados por `recolectar` (2026-12-14); después se añadieron los de métricas y de este documento.
-- **Estimación calibrada para 83 PTS** (modelo `puntos_tarea`): **0,014 PM** (~2,1 h, rango 1,7 – 2,4 h), 0,17 meses calendario. Registrado: 1,75 h.
-- **Suite de pruebas**: 81 pruebas en `tests/evaluacion_fase4/` (74 pasan y 7 de datos reales se omiten sin `IANUCLEAR_DATOS`); suite global **738 pasadas** con datos reales y **708 pasadas, 30 omitidas** sin ellos; **0 fallos** en ambos casos.
-
-### 6.3 Datos que no están registrados
-
-No se inventó nada: **tokens** y **costo en dólares** no se registraron porque la herramienta no los informa con certeza (el costo del consolidado sale en 0 por eso, no porque fuera cero); los **factores COCOMO** y el **nivel de razonamiento** quedaron vacíos (decisión del responsable); las **horas del agente** no se registraron.
+### 6.2 Consolidado (`recolectar.ps1`, `calibrar.ps1`, `estimar.ps1`)
+- **Puntos de tarea (`016-explicaciones-contrafacticas`)**: **48 PTS** (14 tareas completadas al 100 %).
+- **Líneas entregadas (`016`)**: +942 líneas de código de producción, +505 líneas de pruebas, **0 líneas de desperdicio**.
+- **Estimación calibrada para 48 PTS**: `0.011 PM` (~1.6 h, rango `1.4 – 1.9 h`).
+- **Suite de pruebas**: **9/9** en `tests/contrafacticos/` (con `IANUCLEAR_DATOS`) y **634 pasadas, 37 omitidas, 0 fallos** en la suite global `pytest tests -q`.
 
 ---
 
-## 7. Estado Git y siguientes pasos
+## 7. Estado Git y Siguientes Pasos
 
-- **Rama**: `016-evaluacion-integrada-fase4`, apilada sobre `015-explicabilidad-shap` (PR [#13](https://github.com/adarboleda/gestion_proyectos/pull/13), abierto) y todavía **no subida a `origin`**; no hay pull request de 016.
-- Los PR #12 (007) y #13 (015) siguen abiertos y los tres tocan `README.md` y `metricas/`: al mergear pueden aparecer conflictos. Un PR de 016 debería apuntar a la rama de 015 hasta que 015 se integre.
-- Pendiente opcional: `/speckit-converge`, la validación de los límites térmicos y de la tabla de procedimientos con la experta, y la medición de tiempo real si se quiere un registro más fiel de las horas.
+- **Rama actual**: `016-explicaciones-contrafacticas`.
+- **Compromiso**: conforme a tu instrucción (*"y luego te doy luz verde para hacer push de la rama y despues merge a main"*), **NO** se ha ejecutado `git push` ni `git merge main`.
+- Todo queda confirmado localmente en `016-explicaciones-contrafacticas` esperando tu revisión y luz verde.
